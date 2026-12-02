@@ -12,8 +12,6 @@ let package = Package(
         .visionOS(.v27),
     ],
     products: [
-        .library(name: "Issue Reporting", targets: ["Issue Reporting"]),
-        .library(name: "Issue Reporting Apple Testing", targets: ["Issue Reporting Apple Testing"]),
         .library(
             name: "Test",
             targets: ["Test"]
@@ -32,24 +30,7 @@ let package = Package(
         ),
         .library(name: "Test Apple", targets: ["Test Apple"]),
     ],
-    traits: [
-        .trait(
-            name: "Environment",
-            description: "Issue Reporting: issues from library code reach the running test, or standard output"
-        ),
-        .trait(
-            name: "AppleTesting",
-            description: "Records reported issues into Apple's Swift Testing",
-            enabledTraits: ["Environment"]
-        ),
-    ],
     dependencies: [
-        .package(url: "https://github.com/rule-codes/environment", branch: "main"),
-        .package(
-            url: "https://github.com/rule-codes/kernel",
-            branch: "main",
-            traits: [.defaults, .trait(name: "Loader", condition: .when(traits: ["Environment"]))]
-        ),
         .package(
             url: "https://github.com/rule-codes/benchmark",
             branch: "main"
@@ -172,32 +153,6 @@ let package = Package(
                     name: "Source",
                     package: "source"
                 ),
-            ]
-        ),
-        .target(
-            name: "Issue Reporting",
-            dependencies: [
-                .target(name: "Test"),
-                .product(name: "Source", package: "source"),
-                .product(name: "Environment", package: "environment"),
-                .product(name: "Loader", package: "kernel"),
-            ]
-        ),
-        .target(
-            name: "Issue Reporting Apple Testing",
-            dependencies: [
-                .target(name: "Issue Reporting"),
-                .target(name: "Test"),
-                .target(name: "Test Apple"),
-            ]
-        ),
-        .testTarget(
-            name: "Issue Reporting Tests",
-            dependencies: [
-                .target(name: "Issue Reporting"),
-                .target(name: "Issue Reporting Apple Testing"),
-                .target(name: "Test"),
-                .product(name: "Source", package: "source"),
             ]
         ),
     ],
