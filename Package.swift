@@ -28,6 +28,7 @@ let package = Package(
             name: "Test Benchmark",
             targets: ["Test Benchmark"]
         ),
+        .library(name: "Test Apple", targets: ["Test Apple"]),
     ],
     dependencies: [
         .package(
@@ -130,6 +131,28 @@ let package = Package(
                 .product(name: "Benchmark", package: "benchmark"),
                 .product(name: "Source", package: "source"),
                 .product(name: "Cardinal", package: "cardinal"),
+            ]
+        ),
+        .target(
+            name: "Test Apple",
+            dependencies: [
+                .target(name: "Test"),
+                .product(name: "Source", package: "source"),
+                .product(name: "Text", package: "text"),
+                .product(name: "Tagged", package: "tagged"),
+                .product(name: "Cardinal", package: "cardinal"),
+                .product(name: "Byte", package: "byte"),
+            ]
+        ),
+        .testTarget(
+            name: "Test Apple Tests",
+            dependencies: [
+                .target(name: "Test Apple"),
+                .target(name: "Test"),
+                .product(
+                    name: "Source",
+                    package: "source"
+                ),
             ]
         ),
     ],
