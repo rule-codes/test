@@ -179,8 +179,8 @@ let package = Package(
             dependencies: [
                 .target(name: "Test"),
                 .product(name: "Source", package: "source"),
-                .product(name: "Environment", package: "environment", condition: .when(traits: ["Environment"])),
-                .product(name: "Loader", package: "kernel", condition: .when(traits: ["Environment"])),
+                .product(name: "Environment", package: "environment"),
+                .product(name: "Loader", package: "kernel"),
             ]
         ),
         .target(
