@@ -12,10 +12,15 @@ extension Test.Benchmark {
         do throws(Benchmark::Benchmark.Execution.Failure<WorkloadFailure, ProbeFailure>) {
             return try Benchmark::Benchmark.run(plan: plan, workload: workload, probe: probe)
         } catch {
+            #if hasFeature(Embedded)
+                let type = "Benchmark.Execution.Failure"
+            #else
+                let type = String(reflecting: Swift.type(of: error))
+            #endif
             recorder(
                 Test.Issue(
                     kind: .errorCaught(
-                        type: String(reflecting: type(of: error)),
+                        type: type,
                         description: Test.Text("Benchmark failed: \(association.name): \(error)")
                     ),
                     sourceLocation: association.source

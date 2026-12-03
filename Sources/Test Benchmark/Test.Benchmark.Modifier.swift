@@ -1,6 +1,10 @@
 public import Benchmark
 public import Test
 
+#if hasFeature(Embedded)
+    public import _Concurrency
+#endif
+
 extension Test.Benchmark {
     public struct Modifier<WorkloadState: Sendable, WorkloadFailure: Swift.Error, ProbeState: Sendable, Observation: Sendable, ProbeFailure: Swift.Error>: Sendable {
         public let plan: Benchmark::Benchmark.Plan
