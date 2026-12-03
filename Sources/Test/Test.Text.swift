@@ -17,7 +17,7 @@ extension Test {
 extension Test.Text {
 
     public var plainText: String {
-        segments.map(\.content).joined()
+        segments.map { $0.content }.joined()
     }
 
     public var isEmpty: Bool {

@@ -55,7 +55,7 @@ extension Test.Apple.Recorder {
 
     func attachment(for attachment: Test.Attachment) -> Testing.Attachment<[UInt8]> {
         Testing.Attachment(
-            attachment.bytes.map(\.bitPattern),
+            attachment.bytes.map { $0.bitPattern },
             named: attachment.name,
             sourceLocation: Test.Apple.source(source)
         )

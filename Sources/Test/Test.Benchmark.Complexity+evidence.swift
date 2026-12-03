@@ -44,7 +44,7 @@ extension Test.Benchmark.Complexity {
             fit: logLogFit
         )
 
-        let seconds = valid.map(\.seconds)
+        let seconds = valid.map { $0.seconds }
         var candidates: [Candidate.Fit] = []
         for cls in classes {
             let transformed = valid.map { cls.transform(Double($0.size)) }

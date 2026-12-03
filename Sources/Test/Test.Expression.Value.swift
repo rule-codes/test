@@ -22,29 +22,33 @@ extension Test.Expression {
             self.isNil = isNil
         }
 
-        public init<T>(capturing value: T, label: String? = nil) {
-            self.label = label
-            self.stringValue = String(describing: value)
-            self.typeDescription = String(describing: type(of: value))
+        #if !hasFeature(Embedded)
+            public init<T>(capturing value: T, label: String? = nil) {
+                self.label = label
+                self.stringValue = String(describing: value)
+                self.typeDescription = String(describing: type(of: value))
 
-            if let optional = value as? any OptionalProtocol {
-                self.isNil = optional._isNil
-            } else {
-                self.isNil = false
+                if let optional = value as? any OptionalProtocol {
+                    self.isNil = optional._isNil
+                } else {
+                    self.isNil = false
+                }
             }
+        #endif
+    }
+}
+
+#if !hasFeature(Embedded)
+    protocol OptionalProtocol {
+        var _isNil: Bool { get }
+    }
+
+    extension Optional: OptionalProtocol {
+        var _isNil: Bool {
+            self == nil
         }
     }
-}
-
-protocol OptionalProtocol {
-    var _isNil: Bool { get }
-}
-
-extension Optional: OptionalProtocol {
-    var _isNil: Bool {
-        self == nil
-    }
-}
+#endif
 
 extension Test.Expression.Value: CustomStringConvertible {
 
