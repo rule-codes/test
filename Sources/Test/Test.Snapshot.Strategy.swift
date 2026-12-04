@@ -1,4 +1,5 @@
 public import Async
+public import Byte
 public import Witness
 
 extension Test.Snapshot {
@@ -110,3 +111,95 @@ extension Test.Snapshot.Strategy where Value == Format {
         )
     }
 }
+
+extension Test.Snapshot.Strategy {
+
+    public func redacting(
+        _ redactions: [Test.Snapshot.Redaction<Format>]
+    ) -> Self {
+        guard !redactions.isEmpty else { return self }
+
+        let redact: (Format) -> Format = { format in
+            redactions.reduce(format) { result, redaction in
+                redaction.apply(result)
+            }
+        }
+
+        let capturedSnapshot = self.snapshot
+
+        return Self(
+            pathExtension: pathExtension,
+            diffing: diffing,
+            syncSnapshot: syncSnapshot.map { sync in
+                { value in redact(sync(value)) }
+            },
+            asyncSnapshot: { value in
+                Async.Callback {
+                    redact(await capturedSnapshot(value)())
+                }
+            }
+        )
+    }
+
+    public func redacting(
+        _ redaction: Test.Snapshot.Redaction<Format>
+    ) -> Self {
+        redacting([redaction])
+    }
+}
+
+extension Test.Snapshot.Strategy where Value == [Byte], Format == [Byte] {
+
+    public static var data: Self {
+        Test.Snapshot.Strategy(pathExtension: "bin", diffing: .data)
+    }
+}
+
+extension Test.Snapshot.Strategy where Value == String, Format == String {
+
+    public static var text: Self {
+        Test.Snapshot.Strategy(pathExtension: "txt", diffing: .text)
+    }
+
+    public static var lines: Self {
+        Test.Snapshot.Strategy(pathExtension: "txt", diffing: .lines)
+    }
+}
+
+extension Test.Snapshot.Strategy where Format == String {
+
+    #if !hasFeature(Embedded)
+        public static func description<V>() -> Test.Snapshot.Strategy<V, String> {
+            Test.Snapshot.Strategy<String, String>.lines.pullback { String(describing: $0) }
+        }
+    #endif
+
+    public static func customDescription<V: CustomStringConvertible>()
+        -> Test.Snapshot.Strategy<V, String>
+    {
+        Test.Snapshot.Strategy<String, String>.lines.pullback { $0.description }
+    }
+
+    public static func debugDescription<V: CustomDebugStringConvertible>()
+        -> Test.Snapshot.Strategy<V, String>
+    {
+        Test.Snapshot.Strategy<String, String>.lines.pullback { $0.debugDescription }
+    }
+}
+
+#if !hasFeature(Embedded)
+    extension Test.Snapshot.Strategy where Format == String {
+
+        public static var dump: Self {
+            Test.Snapshot.Strategy(
+                pathExtension: "txt",
+                diffing: .lines,
+                snapshot: { value in
+                    var output = ""
+                    Swift::dump(value, to: &output)
+                    return output
+                }
+            )
+        }
+    }
+#endif

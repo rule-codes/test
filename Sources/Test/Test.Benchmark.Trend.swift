@@ -17,71 +17,50 @@ extension Test.Benchmark {
 
 extension Test.Benchmark.Trend {
 
-    public struct Interpretation: Sendable, Hashable, CustomStringConvertible {
-
-        public let rawValue: Swift::String
-
-        public init(rawValue: Swift::String) {
-            self.rawValue = rawValue
-        }
-    }
-}
-
-extension Test.Benchmark.Trend.Interpretation {
-
-    public static let increasing = Self(rawValue: "increasing")
-
-    public static let decreasing = Self(rawValue: "decreasing")
-
-    public static let none = Self(rawValue: "none")
-
-    public var description: Swift::String { rawValue }
-}
-
-#if !hasFeature(Embedded)
-    extension Test.Benchmark.Trend.Interpretation: Codable {}
-#endif
-
-extension Test.Benchmark.Trend {
-
-    public static func mannKendall(_ durations: [Duration]) -> Self {
+    /// The Mann-Kendall test for a monotonic trend in `durations`, in the order given.
+    public init(mannKendall durations: [Duration]) {
         let n = durations.count
         guard n >= 3 else {
-            return Self(z: 0, interpretation: .none)
+            self.init(z: 0, interpretation: .none)
+            return
         }
 
         let averaging = Sample.Averaging<Duration>.duration
+        let values = durations.map { averaging.project($0) }
 
         var s: Int = 0
-        (0..<(n - 1)).forEach { i in
-            let xi = averaging.project(durations[i])
-            for j in (i + 1)..<n {
-                let xj = averaging.project(durations[j])
-                let diff = xj - xi
+        values.indices.forEach { i in
+            values[values.index(after: i)...].forEach { later in
+                let diff = later - values[i]
                 if diff > 0 { s += 1 } else if diff < 0 { s -= 1 }
             }
         }
 
         let variance = Double(n * (n - 1) * (2 * n + 5)) / 18.0
 
-        let z: Double
-        if s > 0 {
-            z = (Double(s) - 1.0) / variance.squareRoot()
-        } else if s < 0 {
-            z = (Double(s) + 1.0) / variance.squareRoot()
-        } else {
-            z = 0.0
-        }
+        let z =
+            if s > 0 {
+                (Double(s) - 1.0) / variance.squareRoot()
+            } else if s < 0 {
+                (Double(s) + 1.0) / variance.squareRoot()
+            } else {
+                0.0
+            }
 
-        let interpretation: Interpretation
-        if z > 1.96 {
-            interpretation = .increasing
-        } else if z < -1.96 {
-            interpretation = .decreasing
-        } else {
-            interpretation = .none
-        }
+        let interpretation: Interpretation =
+            if z > 1.96 {
+                .increasing
+            } else if z < -1.96 {
+                .decreasing
+            } else {
+                .none
+            }
 
-        return Self(z: z, interpretation: interpretation)
+        self.init(z: z, interpretation: interpretation)
+    }
+
+    @available(*, deprecated, message: "rewrite: init(mannKendall: $0)")
+    public static func mannKendall(_ durations: [Duration]) -> Self {
+        Self(mannKendall: durations)
     }
 }

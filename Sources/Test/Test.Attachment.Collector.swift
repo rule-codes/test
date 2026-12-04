@@ -2,7 +2,7 @@ import Synchronization
 
 extension Test.Attachment {
 
-    public final class Collector: @unsafe @unchecked Sendable {
+    public final class Collector: Sendable {
         private let _storage = Mutex<[Test.Attachment]>([])
 
         public init() {}

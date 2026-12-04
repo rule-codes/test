@@ -29,12 +29,12 @@ extension Test.Trait.Kind: CustomStringConvertible {
             return ".tag(\"\(name)\")"
 
         case .enabled(let isEnabled, let comment):
-            if isEnabled {
-                return ".enabled"
+            return if isEnabled {
+                ".enabled"
             } else if let comment {
-                return ".disabled(\"\(comment.plainText)\")"
+                ".disabled(\"\(comment.plainText)\")"
             } else {
-                return ".disabled"
+                ".disabled"
             }
 
         case .bug(let id, let comment):

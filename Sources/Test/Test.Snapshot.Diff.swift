@@ -32,6 +32,10 @@ extension Test.Snapshot.Diff {
             segments.append(.init("\n", style: .plain))
 
             for (lineIndex, line) in hunk.lines.enumerated() {
+                if lineIndex > 0 {
+                    segments.append(.init("\n", style: .plain))
+                }
+
                 let style: Test.Text.Segment.Style
                 switch line {
                 case .first: style = .diffRemoved
@@ -40,10 +44,6 @@ extension Test.Snapshot.Diff {
                 }
 
                 segments.append(.init("\(line.marker)\(line.element)", style: style))
-
-                if lineIndex < hunk.lines.count - 1 {
-                    segments.append(.init("\n", style: .plain))
-                }
             }
         }
 

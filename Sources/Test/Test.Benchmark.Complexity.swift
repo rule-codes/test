@@ -22,11 +22,12 @@ extension Test.Benchmark.Complexity {
         let logX = valid.map { Double.math.log2(Double($0.size)) }
         let logY = valid.map { Double.math.log2($0.seconds) }
 
-        guard
-            let logLogFit = try? Sample.Regression.linear(
+        let logLogFit: Sample.Regression.Fit
+        do throws(Sample.Regression.Error) {
+            logLogFit = try Sample.Regression.linear(
                 Array(zip(logX, logY).map { (x: $0, y: $1) })
             )
-        else {
+        } catch {
             let emptyFit = Sample.Regression.Fit(
                 slope: 0,
                 intercept: 0,
@@ -88,7 +89,7 @@ extension Test.Benchmark.Complexity {
         }
 
         let durations = valid.map { Duration.seconds($0.seconds) }
-        let monotonicity = Test.Benchmark.Trend.mannKendall(durations)
+        let monotonicity = Test.Benchmark.Trend(mannKendall: durations)
 
         let metricCV: Double
         do {
@@ -97,7 +98,7 @@ extension Test.Benchmark.Complexity {
 
                 let variance =
                     seconds.reduce(0.0) { $0 + ($1 - mean) * ($1 - mean) }
-                    / Double(seconds.count - 1)
+                    / Double(seconds.dropLast().count)
                 metricCV = variance.squareRoot() / mean
             } else {
                 metricCV = .infinity

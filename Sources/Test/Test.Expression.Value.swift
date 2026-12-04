@@ -28,27 +28,12 @@ extension Test.Expression {
                 self.stringValue = String(describing: value)
                 self.typeDescription = String(describing: type(of: value))
 
-                if let optional = value as? any OptionalProtocol {
-                    self.isNil = optional._isNil
-                } else {
-                    self.isNil = false
-                }
+                let mirror = Mirror(reflecting: value)
+                self.isNil = mirror.displayStyle == .optional && mirror.children.isEmpty
             }
         #endif
     }
 }
-
-#if !hasFeature(Embedded)
-    protocol OptionalProtocol {
-        var _isNil: Bool { get }
-    }
-
-    extension Optional: OptionalProtocol {
-        var _isNil: Bool {
-            self == nil
-        }
-    }
-#endif
 
 extension Test.Expression.Value: CustomStringConvertible {
 
