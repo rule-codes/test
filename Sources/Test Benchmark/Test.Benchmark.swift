@@ -9,6 +9,7 @@ extension Test.Benchmark {
     ) {
         switch comparison {
         case .improved, .unchanged: return
+
         case .regressed:
             recorder(
                 Test.Issue(
@@ -16,6 +17,7 @@ extension Test.Benchmark {
                     sourceLocation: association.source
                 )
             )
+
         case .inconclusive:
             recorder(
                 Test.Issue(
