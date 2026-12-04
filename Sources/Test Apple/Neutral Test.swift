@@ -1,4 +1,6 @@
-public import Test
+#if Text
+    public import Test
 
-@_documentation(visibility: internal)
-public typealias _NeutralTest = Test
+    @_documentation(visibility: internal)
+    public typealias _NeutralTest = Test
+#endif
