@@ -5,13 +5,14 @@ import Testing
 
 private typealias SUT = Test::Test
 
-@Suite
-struct `Test.ID` {
-    @Suite struct Unit {}
-    @Suite struct `Edge Case` {}
+extension Test::Test.ID {
+    @Suite struct `ID Tests` {
+        @Suite struct Unit {}
+        @Suite struct `Edge Case` {}
+    }
 }
 
-extension `Test.ID`.Unit {
+extension Test::Test.ID.`ID Tests`.Unit {
     @Test
     func `init with suite stores all properties`() {
         let location = Source.Location.stub()
@@ -53,7 +54,7 @@ extension `Test.ID`.Unit {
     }
 }
 
-extension `Test.ID`.`Edge Case` {
+extension Test::Test.ID.`ID Tests`.`Edge Case` {
     @Test
     func `codable round-trip`() throws {
         let original = SUT.ID(

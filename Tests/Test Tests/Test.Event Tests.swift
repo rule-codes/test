@@ -5,13 +5,14 @@ import Testing
 
 private typealias SUT = Test::Test
 
-@Suite
-struct `Test.Event` {
-    @Suite struct Unit {}
-    @Suite struct `Edge Case` {}
+extension Test::Test.Event {
+    @Suite struct `Event Tests` {
+        @Suite struct Unit {}
+        @Suite struct `Edge Case` {}
+    }
 }
 
-extension `Test.Event`.Unit {
+extension Test::Test.Event.`Event Tests`.Unit {
     @Test
     func `init with kind only`() {
         let event = SUT.Event(kind: .runStarted)
@@ -123,7 +124,7 @@ extension `Test.Event`.Unit {
     }
 }
 
-extension `Test.Event`.`Edge Case` {
+extension Test::Test.Event.`Event Tests`.`Edge Case` {
     @Test
     func `codable round-trip for simple kind`() throws {
         let original = SUT.Event(kind: .runStarted)

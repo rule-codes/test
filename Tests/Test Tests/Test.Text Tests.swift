@@ -4,13 +4,14 @@ import Testing
 
 private typealias SUT = Test::Test
 
-@Suite
-struct `Test.Text` {
-    @Suite struct Unit {}
-    @Suite struct `Edge Case` {}
+extension Test::Test.Text {
+    @Suite struct `Text Tests` {
+        @Suite struct Unit {}
+        @Suite struct `Edge Case` {}
+    }
 }
 
-extension `Test.Text`.Unit {
+extension Test::Test.Text.`Text Tests`.Unit {
     @Test
     func `init from string creates single plain segment`() {
         let text = SUT.Text("hello")
@@ -71,7 +72,7 @@ extension `Test.Text`.Unit {
     }
 }
 
-extension `Test.Text`.`Edge Case` {
+extension Test::Test.Text.`Text Tests`.`Edge Case` {
     @Test
     func `empty text is empty`() {
         let text = SUT.Text("")

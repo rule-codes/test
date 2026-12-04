@@ -5,13 +5,14 @@ import Testing
 private typealias SUT = Test::Test
 private typealias Diff = Sequence.Difference
 
-@Suite
-struct `Test.Snapshot.Diff` {
-    @Suite struct Unit {}
-    @Suite struct `Edge Case` {}
+extension Test::Test.Snapshot.Diff {
+    @Suite struct `Diff Tests` {
+        @Suite struct Unit {}
+        @Suite struct `Edge Case` {}
+    }
 }
 
-extension `Test.Snapshot.Diff`.Unit {
+extension Test::Test.Snapshot.Diff.`Diff Tests`.Unit {
     @Test
     func `diff identical sequences returns all both`() {
         let result = Diff.diff(["a", "b", "c"], ["a", "b", "c"])
@@ -90,7 +91,7 @@ extension `Test.Snapshot.Diff`.Unit {
     }
 }
 
-extension `Test.Snapshot.Diff`.`Edge Case` {
+extension Test::Test.Snapshot.Diff.`Diff Tests`.`Edge Case` {
     @Test
     func `diff empty sequences`() {
         let empty: [String] = []

@@ -5,13 +5,14 @@ import Testing
 
 private typealias SUT = Test::Test
 
-@Suite
-struct `Test.Expectation` {
-    @Suite struct Unit {}
-    @Suite struct `Edge Case` {}
+extension Test::Test.Expectation {
+    @Suite struct `Expectation Tests` {
+        @Suite struct Unit {}
+        @Suite struct `Edge Case` {}
+    }
 }
 
-extension `Test.Expectation`.Unit {
+extension Test::Test.Expectation.`Expectation Tests`.Unit {
     @Test
     func `passing expectation`() {
         let expr = SUT.Expression(
@@ -76,7 +77,7 @@ extension `Test.Expectation`.Unit {
     }
 }
 
-extension `Test.Expectation`.`Edge Case` {
+extension Test::Test.Expectation.`Expectation Tests`.`Edge Case` {
     @Test
     func `codable round-trip for passing`() throws {
         let original = SUT.Expectation(
@@ -107,7 +108,7 @@ extension `Test.Expectation`.`Edge Case` {
     }
 }
 
-extension `Test.Expectation`.`Edge Case` {
+extension Test::Test.Expectation.`Expectation Tests`.`Edge Case` {
     static func encoded(isPassing: Bool) throws -> [String: Any] {
         let expectation = SUT.Expectation(
             id: 7,

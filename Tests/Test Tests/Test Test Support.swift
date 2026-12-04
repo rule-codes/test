@@ -1,9 +1,9 @@
-public import Source
-public import Test
+import Source
+import Test
 
 extension Source.Location {
 
-    public static func stub(
+    static func stub(
         fileID: String = "TestModule/File.swift",
         filePath: String? = nil,
         line: Int = 1,
@@ -15,7 +15,7 @@ extension Source.Location {
 
 extension Test.ID {
 
-    public static func stub(
+    static func stub(
         _ name: String,
         module: String = "TestModule",
         suite: String? = nil,
@@ -32,18 +32,7 @@ extension Test.ID {
 
 extension Test.Text {
 
-    public static func stub(_ string: String) -> Self {
+    static func stub(_ string: String) -> Self {
         Self(string)
-    }
-}
-
-extension Test.Trait {
-
-    public static func stubTag(_ name: String) -> Self {
-        .tag(name)
-    }
-
-    public static func stubTimeLimit(_ duration: Duration) -> Self {
-        .timeLimit(duration)
     }
 }

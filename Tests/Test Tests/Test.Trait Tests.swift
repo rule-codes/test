@@ -6,13 +6,14 @@ import Testing
 
 private typealias SUT = Test::Test
 
-@Suite
-struct `Test.Trait` {
-    @Suite struct Unit {}
-    @Suite struct `Edge Case` {}
+extension Test::Test.Trait {
+    @Suite struct `Trait Tests` {
+        @Suite struct Unit {}
+        @Suite struct `Edge Case` {}
+    }
 }
 
-extension `Test.Trait`.Unit {
+extension Test::Test.Trait.`Trait Tests`.Unit {
     @Test
     func `timeLimit factory`() {
         let trait = SUT.Trait.timeLimit(.seconds(30))
@@ -92,7 +93,7 @@ extension `Test.Trait`.Unit {
     }
 }
 
-extension `Test.Trait`.`Edge Case` {
+extension Test::Test.Trait.`Trait Tests`.`Edge Case` {
     @Test
     func `codable round-trip for tag`() throws {
         let original = SUT.Trait.tag("smoke")

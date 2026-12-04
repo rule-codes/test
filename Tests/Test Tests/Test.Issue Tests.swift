@@ -6,13 +6,14 @@ import Testing
 
 private typealias SUT = Test::Test
 
-@Suite
-struct `Test.Issue` {
-    @Suite struct Unit {}
-    @Suite struct `Edge Case` {}
+extension Test::Test.Issue {
+    @Suite struct `Issue Tests` {
+        @Suite struct Unit {}
+        @Suite struct `Edge Case` {}
+    }
 }
 
-extension `Test.Issue`.Unit {
+extension Test::Test.Issue.`Issue Tests`.Unit {
     @Test
     func `init with kind only`() {
         let issue = SUT.Issue(kind: .unconditional("something wrong"))
@@ -93,7 +94,7 @@ extension `Test.Issue`.Unit {
     }
 }
 
-extension `Test.Issue`.`Edge Case` {
+extension Test::Test.Issue.`Issue Tests`.`Edge Case` {
     @Test
     func `codable round-trip`() throws {
         let original = SUT.Issue(

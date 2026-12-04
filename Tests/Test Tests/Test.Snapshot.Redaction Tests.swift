@@ -7,12 +7,12 @@ import Testing
 private typealias SUT = Test::Test
 
 @Suite
-struct `Test.Snapshot.Redaction` {
+struct `Redaction Tests` {
     @Suite struct Unit {}
     @Suite struct Integration {}
 }
 
-extension `Test.Snapshot.Redaction`.Unit {
+extension `Redaction Tests`.Unit {
 
     @Test func `apply closure transforms format`() {
         let redaction = SUT.Snapshot.Redaction<String>(apply: { $0.uppercased() })
@@ -83,7 +83,7 @@ extension `Test.Snapshot.Redaction`.Unit {
     }
 }
 
-extension `Test.Snapshot.Redaction`.Integration {
+extension `Redaction Tests`.Integration {
 
     @Test func `redacted strategy preserves path extension`() {
         let base = SUT.Snapshot.Strategy<String, String>(

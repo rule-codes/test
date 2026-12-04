@@ -4,13 +4,14 @@ import Testing
 
 private typealias SUT = Test::Test
 
-@Suite
-struct `Test.Snapshot.Diff.Result` {
-    @Suite struct Unit {}
-    @Suite struct `Edge Case` {}
+extension Test::Test.Snapshot.Diff.Result {
+    @Suite struct `Result Tests` {
+        @Suite struct Unit {}
+        @Suite struct `Edge Case` {}
+    }
 }
 
-extension `Test.Snapshot.Diff.Result`.Unit {
+extension Test::Test.Snapshot.Diff.Result.`Result Tests`.Unit {
     @Test
     func `init with summary only`() {
         let result = SUT.Snapshot.Diff.Result(summary: "3 lines differ")
@@ -39,7 +40,7 @@ extension `Test.Snapshot.Diff.Result`.Unit {
     }
 }
 
-extension `Test.Snapshot.Diff.Result`.`Edge Case` {
+extension Test::Test.Snapshot.Diff.Result.`Result Tests`.`Edge Case` {
     @Test
     func `codable round-trip`() throws {
         let diff: SUT.Text = [

@@ -5,12 +5,12 @@ import Testing
 private typealias SUT = Test::Test
 
 @Suite
-struct `Test.Snapshot.Diffing` {
+struct `Diffing Tests` {
     @Suite struct Unit {}
     @Suite struct `Edge Case` {}
 }
 
-extension `Test.Snapshot.Diffing`.Unit {
+extension `Diffing Tests`.Unit {
     @Test
     func `text diffing round-trips through bytes`() {
         let diffing = SUT.Snapshot.Diffing<String>.text
@@ -84,7 +84,7 @@ extension `Test.Snapshot.Diffing`.Unit {
     }
 }
 
-extension `Test.Snapshot.Diffing`.`Edge Case` {
+extension `Diffing Tests`.`Edge Case` {
     @Test
     func `lines diffing identical multiline strings are equal`() {
         let diffing = SUT.Snapshot.Diffing<String>.lines

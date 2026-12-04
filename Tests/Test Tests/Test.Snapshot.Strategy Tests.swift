@@ -6,12 +6,12 @@ import Testing
 private typealias SUT = Test::Test
 
 @Suite
-struct `Test.Snapshot.Strategy` {
+struct `Strategy Tests` {
     @Suite struct Unit {}
     @Suite struct `Edge Case` {}
 }
 
-extension `Test.Snapshot.Strategy`.Unit {
+extension `Strategy Tests`.Unit {
     @Test
     func `sync strategy is synchronous`() {
         let strategy = SUT.Snapshot.Strategy<String, String>(
@@ -94,7 +94,7 @@ extension `Test.Snapshot.Strategy`.Unit {
     }
 }
 
-extension `Test.Snapshot.Strategy`.`Edge Case` {
+extension `Strategy Tests`.`Edge Case` {
     @Test
     func `pullback chain composes`() {
         let strategy = SUT.Snapshot.Strategy<String, String>.text

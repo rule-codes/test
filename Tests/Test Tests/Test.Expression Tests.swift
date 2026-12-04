@@ -6,13 +6,14 @@ import Testing
 
 private typealias SUT = Test::Test
 
-@Suite
-struct `Test.Expression` {
-    @Suite struct Unit {}
-    @Suite struct `Edge Case` {}
+extension Test::Test.Expression {
+    @Suite struct `Expression Tests` {
+        @Suite struct Unit {}
+        @Suite struct `Edge Case` {}
+    }
 }
 
-extension `Test.Expression`.Unit {
+extension Test::Test.Expression.`Expression Tests`.Unit {
     @Test
     func `init stores all properties`() {
         let loc = Source.Location.stub()
@@ -90,7 +91,7 @@ extension `Test.Expression`.Unit {
     }
 }
 
-extension `Test.Expression`.`Edge Case` {
+extension Test::Test.Expression.`Expression Tests`.`Edge Case` {
     @Test
     func `codable round-trip`() throws {
         let original = SUT.Expression(
