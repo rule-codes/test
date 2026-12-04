@@ -12,7 +12,7 @@ extension Test.Snapshot {
 
         public var snapshot: (Value) -> Async.Callback<Format>
 
-        public var syncSnapshot: ((Value) -> Format)?
+        public var synchronous: ((Value) -> Format)?
 
         public init(
             pathExtension: String?,
@@ -22,7 +22,7 @@ extension Test.Snapshot {
             self.pathExtension = pathExtension
             self.diffing = diffing
             self.snapshot = asyncSnapshot
-            self.syncSnapshot = nil
+            self.synchronous = nil
         }
 
         public init(
@@ -32,19 +32,19 @@ extension Test.Snapshot {
         ) {
             self.pathExtension = pathExtension
             self.diffing = diffing
-            self.syncSnapshot = snapshot
+            self.synchronous = snapshot
             self.snapshot = { value in Async.Callback(value: snapshot(value)) }
         }
 
         init(
             pathExtension: String?,
             diffing: Diffing<Format>,
-            syncSnapshot: ((Value) -> Format)?,
+            synchronous: ((Value) -> Format)?,
             asyncSnapshot: @escaping (Value) -> Async.Callback<Format>
         ) {
             self.pathExtension = pathExtension
             self.diffing = diffing
-            self.syncSnapshot = syncSnapshot
+            self.synchronous = synchronous
             self.snapshot = asyncSnapshot
         }
     }
@@ -55,7 +55,7 @@ extension Test.Snapshot.Strategy {
         _ transform: @escaping (_ otherValue: NewValue) -> Value
     ) -> Test.Snapshot.Strategy<NewValue, Format> {
         let capturedSnapshot = self.snapshot
-        let capturedSyncSnapshot = self.syncSnapshot
+        let capturedSyncSnapshot = self.synchronous
 
         var newSyncSnapshot: ((NewValue) -> Format)?
         if let sync = capturedSyncSnapshot {
@@ -65,15 +65,15 @@ extension Test.Snapshot.Strategy {
         return Test.Snapshot.Strategy<NewValue, Format>(
             pathExtension: pathExtension,
             diffing: diffing,
-            syncSnapshot: newSyncSnapshot,
+            synchronous: newSyncSnapshot,
             asyncSnapshot: { newValue in
                 capturedSnapshot(transform(newValue))
             }
         )
     }
 
-    public func asyncPullback<NewValue>(
-        _ transform: @escaping (_ otherValue: NewValue) -> Async.Callback<Value>
+    public func pullback<NewValue>(
+        asynchronous transform: @escaping (_ otherValue: NewValue) -> Async.Callback<Value>
     ) -> Test.Snapshot.Strategy<NewValue, Format> {
         let capturedSnapshot = self.snapshot
         return Test.Snapshot.Strategy<NewValue, Format>(
@@ -92,7 +92,20 @@ extension Test.Snapshot.Strategy {
     }
 
     public var isSynchronous: Bool {
-        syncSnapshot != nil
+        synchronous != nil
+    }
+
+    @available(*, deprecated, renamed: "synchronous")
+    public var syncSnapshot: ((Value) -> Format)? {
+        get { synchronous }
+        set { synchronous = newValue }
+    }
+
+    @available(*, deprecated, renamed: "pullback(asynchronous:)")
+    public func asyncPullback<NewValue>(
+        _ transform: @escaping (_ otherValue: NewValue) -> Async.Callback<Value>
+    ) -> Test.Snapshot.Strategy<NewValue, Format> {
+        pullback(asynchronous: transform)
     }
 }
 
@@ -130,7 +143,7 @@ extension Test.Snapshot.Strategy {
         return Self(
             pathExtension: pathExtension,
             diffing: diffing,
-            syncSnapshot: syncSnapshot.map { sync in
+            synchronous: synchronous.map { sync in
                 { value in redact(sync(value)) }
             },
             asyncSnapshot: { value in
@@ -174,10 +187,17 @@ extension Test.Snapshot.Strategy where Format == String {
         }
     #endif
 
-    public static func customDescription<V: CustomStringConvertible>()
+    public static func description<V: CustomStringConvertible>()
         -> Test.Snapshot.Strategy<V, String>
     {
         Test.Snapshot.Strategy<String, String>.lines.pullback { $0.description }
+    }
+
+    @available(*, deprecated, renamed: "description()")
+    public static func customDescription<V: CustomStringConvertible>()
+        -> Test.Snapshot.Strategy<V, String>
+    {
+        description()
     }
 
     public static func debugDescription<V: CustomDebugStringConvertible>()

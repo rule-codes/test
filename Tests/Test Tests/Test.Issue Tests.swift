@@ -42,7 +42,7 @@ extension Test::Test.Issue.`Issue Tests`.Unit {
         )
         #expect(issue.sourceLocation == loc)
         #expect(issue.isKnown)
-        #expect(issue.context?.plainText == "during setup")
+        #expect(issue.context?.plain == "during setup")
     }
 
     @Test

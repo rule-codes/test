@@ -1,3 +1,4 @@
+public import Cardinal
 public import Sample
 
 extension Test.Benchmark {
@@ -61,18 +62,34 @@ extension Test.Benchmark.Measurement {
         batch.percentile(p) ?? .zero
     }
 
-    public var standardDeviation: Duration {
-        batch.standardDeviation(using: .duration) ?? .zero
+    public var deviation: Deviation {
+        Deviation(batch: batch)
     }
 
     public var coefficientOfVariation: Double? {
         batch.coefficientOfVariation(using: .duration)
     }
 
-    public var medianAbsoluteDeviation: Duration? {
-        batch.medianAbsoluteDeviation
+    /// The number of durations more than `k` median absolute deviations from the median, or `nil`
+    /// when the measurement has no spread to measure that by.
+    public func outliers(threshold k: Double = 3.0) -> Cardinal? {
+        batch.outlierCount(threshold: k).map { Cardinal(UInt($0)) }
+    }
+}
+
+extension Test.Benchmark.Measurement {
+
+    @available(*, deprecated, renamed: "deviation.standard")
+    public var standardDeviation: Duration {
+        deviation.standard
     }
 
+    @available(*, deprecated, renamed: "deviation.medianAbsolute")
+    public var medianAbsoluteDeviation: Duration? {
+        deviation.medianAbsolute
+    }
+
+    @available(*, deprecated, message: "use outliers(threshold:), which counts in Cardinal")
     public func outlierCount(threshold k: Double = 3.0) -> Int? {
         batch.outlierCount(threshold: k)
     }

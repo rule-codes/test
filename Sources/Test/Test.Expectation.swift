@@ -48,8 +48,8 @@ extension Test.Expectation {
 extension Test.Expectation: CustomStringConvertible {
 
     public var description: String {
-        guard let failure else { return "✓ \(expression.sourceCode)" }
-        return "✗ \(expression.sourceCode): \(failure.message)"
+        guard let failure else { return "✓ \(expression.code)" }
+        return "✗ \(expression.code): \(failure.message)"
     }
 }
 

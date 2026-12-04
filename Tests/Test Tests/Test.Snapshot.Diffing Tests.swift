@@ -15,8 +15,8 @@ extension `Diffing Tests`.Unit {
     func `text diffing round-trips through bytes`() {
         let diffing = SUT.Snapshot.Diffing<String>.text
         let original = "hello world"
-        let bytes = diffing.toBytes(original)
-        let restored = diffing.fromBytes(bytes)
+        let bytes = diffing.serialize(original)
+        let restored = diffing.parse(bytes)
         #expect(restored == original)
     }
 
@@ -38,8 +38,8 @@ extension `Diffing Tests`.Unit {
     func `lines diffing round-trips through bytes`() {
         let diffing = SUT.Snapshot.Diffing<String>.lines
         let original = "line1\nline2\nline3"
-        let bytes = diffing.toBytes(original)
-        let restored = diffing.fromBytes(bytes)
+        let bytes = diffing.serialize(original)
+        let restored = diffing.parse(bytes)
         #expect(restored == original)
     }
 
@@ -56,15 +56,15 @@ extension `Diffing Tests`.Unit {
         let diffing = SUT.Snapshot.Diffing<String>.lines
         let result = diffing.diff("a\nb\nc", "a\nx\nc")
         #expect(result != nil)
-        #expect(result?.unifiedDiff != nil)
+        #expect(result?.unified != nil)
     }
 
     @Test
     func `data diffing round-trips through bytes`() {
         let diffing = SUT.Snapshot.Diffing<[Byte]>.data
         let original: [Byte] = ([0x01, 0x02, 0x03] as [UInt8]).map(Byte.init(bitPattern:))
-        let bytes = diffing.toBytes(original)
-        let restored = diffing.fromBytes(bytes)
+        let bytes = diffing.serialize(original)
+        let restored = diffing.parse(bytes)
         #expect(restored == original)
     }
 

@@ -16,8 +16,13 @@ extension Test {
 
 extension Test.Text {
 
-    public var plainText: String {
+    public var plain: String {
         segments.map { $0.content }.joined()
+    }
+
+    @available(*, deprecated, renamed: "plain")
+    public var plainText: String {
+        plain
     }
 
     public var isEmpty: Bool {
@@ -50,7 +55,7 @@ extension Test.Text: ExpressibleByArrayLiteral {
 extension Test.Text: CustomStringConvertible {
 
     public var description: String {
-        plainText
+        plain
     }
 }
 

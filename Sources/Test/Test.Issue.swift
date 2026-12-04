@@ -47,7 +47,7 @@ extension Test.Issue: CustomStringConvertible {
         }
 
         if let context {
-            result += ": \(context.plainText)"
+            result += ": \(context.plain)"
         }
 
         return result

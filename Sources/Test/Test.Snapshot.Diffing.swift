@@ -6,21 +6,43 @@ extension Test.Snapshot {
 
     public struct Diffing<Format>: Sendable, Witness.`Protocol` {
 
-        public let toBytes: @Sendable (Format) -> [Byte]
+        public let serialize: @Sendable (Format) -> [Byte]
 
-        public let fromBytes: @Sendable ([Byte]) -> Format?
+        public let parse: @Sendable ([Byte]) -> Format?
 
         public let diff: @Sendable (Format, Format) -> Diff.Result?
 
         public init(
-            toBytes: @escaping @Sendable (Format) -> [Byte],
-            fromBytes: @escaping @Sendable ([Byte]) -> Format?,
+            serialize: @escaping @Sendable (Format) -> [Byte],
+            parse: @escaping @Sendable ([Byte]) -> Format?,
             diff: @escaping @Sendable (Format, Format) -> Diff.Result?
         ) {
-            self.toBytes = toBytes
-            self.fromBytes = fromBytes
+            self.serialize = serialize
+            self.parse = parse
             self.diff = diff
         }
+    }
+}
+
+extension Test.Snapshot.Diffing {
+
+    @available(*, deprecated, renamed: "serialize")
+    public var toBytes: @Sendable (Format) -> [Byte] {
+        serialize
+    }
+
+    @available(*, deprecated, renamed: "parse")
+    public var fromBytes: @Sendable ([Byte]) -> Format? {
+        parse
+    }
+
+    @available(*, deprecated, renamed: "init(serialize:parse:diff:)")
+    public init(
+        toBytes: @escaping @Sendable (Format) -> [Byte],
+        fromBytes: @escaping @Sendable ([Byte]) -> Format?,
+        diff: @escaping @Sendable (Format, Format) -> Test.Snapshot.Diff.Result?
+    ) {
+        self.init(serialize: toBytes, parse: fromBytes, diff: diff)
     }
 }
 
@@ -28,8 +50,8 @@ extension Test.Snapshot.Diffing where Format == [Byte] {
 
     public static var data: Self {
         Test.Snapshot.Diffing(
-            toBytes: { $0 },
-            fromBytes: { $0 },
+            serialize: { $0 },
+            parse: { $0 },
             diff: { old, new in
                 guard old != new else { return nil }
 
@@ -52,8 +74,8 @@ extension Test.Snapshot.Diffing where Format == String {
 
     public static var text: Self {
         Test.Snapshot.Diffing(
-            toBytes: { $0.utf8.map(Byte.init(bitPattern:)) },
-            fromBytes: { String(decoding: $0.map { $0.bitPattern }, as: UTF8.self) },
+            serialize: { $0.utf8.map(Byte.init(bitPattern:)) },
+            parse: { String(decoding: $0.map { $0.bitPattern }, as: UTF8.self) },
             diff: { old, new in
                 guard old != new else { return nil }
                 return Test.Snapshot.Diff.Result(summary: "Text content differs")
@@ -63,8 +85,8 @@ extension Test.Snapshot.Diffing where Format == String {
 
     public static var lines: Self {
         Test.Snapshot.Diffing(
-            toBytes: { $0.utf8.map(Byte.init(bitPattern:)) },
-            fromBytes: { String(decoding: $0.map { $0.bitPattern }, as: UTF8.self) },
+            serialize: { $0.utf8.map(Byte.init(bitPattern:)) },
+            parse: { String(decoding: $0.map { $0.bitPattern }, as: UTF8.self) },
             diff: { old, new in
                 guard old != new else { return nil }
 
@@ -91,7 +113,7 @@ extension Test.Snapshot.Diffing where Format == String {
 
                 return Test.Snapshot.Diff.Result(
                     summary: summary,
-                    unifiedDiff: styledDiff
+                    unified: styledDiff
                 )
             }
         )

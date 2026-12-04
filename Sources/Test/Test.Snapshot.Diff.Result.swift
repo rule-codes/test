@@ -4,17 +4,17 @@ extension Test.Snapshot.Diff {
 
         public let summary: String
 
-        public let unifiedDiff: Test.Text?
+        public let unified: Test.Text?
 
         public let structuralOperations: [Operation]?
 
         public init(
             summary: String,
-            unifiedDiff: Test.Text? = nil,
+            unified: Test.Text? = nil,
             structuralOperations: [Operation]? = nil
         ) {
             self.summary = summary
-            self.unifiedDiff = unifiedDiff
+            self.unified = unified
             self.structuralOperations = structuralOperations
         }
     }
@@ -23,13 +23,37 @@ extension Test.Snapshot.Diff {
 extension Test.Snapshot.Diff.Result: CustomStringConvertible {
 
     public var description: String {
-        if let diff = unifiedDiff {
-            return "\(summary)\n\(diff.plainText)"
+        if let diff = unified {
+            return "\(summary)\n\(diff.plain)"
         }
         return summary
     }
 }
 
+extension Test.Snapshot.Diff.Result {
+
+    @available(*, deprecated, renamed: "unified")
+    public var unifiedDiff: Test.Text? {
+        unified
+    }
+
+    @available(*, deprecated, renamed: "init(summary:unified:structuralOperations:)")
+    public init(
+        summary: String,
+        unifiedDiff: Test.Text?,
+        structuralOperations: [Operation]? = nil
+    ) {
+        self.init(summary: summary, unified: unifiedDiff, structuralOperations: structuralOperations)
+    }
+}
+
 #if !hasFeature(Embedded)
-    extension Test.Snapshot.Diff.Result: Codable {}
+    extension Test.Snapshot.Diff.Result: Codable {
+
+        private enum CodingKeys: Swift::String, CodingKey {
+            case summary
+            case unified = "unifiedDiff"
+            case structuralOperations
+        }
+    }
 #endif

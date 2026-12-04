@@ -19,12 +19,12 @@ extension Test::Test.Expression.`Expression Tests`.Unit {
         let loc = Source.Location.stub()
         let expr = SUT.Expression(
             id: 1,
-            sourceCode: "x == 42",
+            code: "x == 42",
             sourceLocation: loc,
             values: []
         )
         #expect(expr.id == 1)
-        #expect(expr.sourceCode == "x == 42")
+        #expect(expr.code == "x == 42")
         #expect(expr.sourceLocation == loc)
         #expect(expr.values.isEmpty)
     }
@@ -33,12 +33,12 @@ extension Test::Test.Expression.`Expression Tests`.Unit {
     func `init with values`() {
         let value = SUT.Expression.Value(
             label: "lhs",
-            stringValue: "42",
+            string: "42",
             typeDescription: "Int"
         )
         let expr = SUT.Expression(
             id: 2,
-            sourceCode: "x == 42",
+            code: "x == 42",
             sourceLocation: .stub(),
             values: [value]
         )
@@ -50,11 +50,11 @@ extension Test::Test.Expression.`Expression Tests`.Unit {
     func `Value init with label`() {
         let value = SUT.Expression.Value(
             label: "result",
-            stringValue: "true",
+            string: "true",
             typeDescription: "Bool"
         )
         #expect(value.label == "result")
-        #expect(value.stringValue == "true")
+        #expect(value.string == "true")
         #expect(value.typeDescription == "Bool")
         #expect(!value.isNil)
     }
@@ -62,7 +62,7 @@ extension Test::Test.Expression.`Expression Tests`.Unit {
     @Test
     func `Value init without label`() {
         let value = SUT.Expression.Value(
-            stringValue: "hello",
+            string: "hello",
             typeDescription: "String"
         )
         #expect(value.label == nil)
@@ -71,7 +71,7 @@ extension Test::Test.Expression.`Expression Tests`.Unit {
     @Test
     func `Value capturing init captures description`() {
         let value = SUT.Expression.Value(capturing: 42, label: "x")
-        #expect(value.stringValue == "42")
+        #expect(value.string == "42")
         #expect(value.label == "x")
         #expect(!value.isNil)
     }
@@ -96,15 +96,31 @@ extension Test::Test.Expression.`Expression Tests`.`Edge Case` {
     func `codable round-trip`() throws {
         let original = SUT.Expression(
             id: 5,
-            sourceCode: "a > b",
+            code: "a > b",
             sourceLocation: .stub(line: 10),
             values: [
-                .init(label: "a", stringValue: "3", typeDescription: "Int"),
-                .init(label: "b", stringValue: "1", typeDescription: "Int"),
+                .init(label: "a", string: "3", typeDescription: "Int"),
+                .init(label: "b", string: "1", typeDescription: "Int"),
             ]
         )
         let data = try JSONEncoder().encode(original)
         let decoded = try JSONDecoder().decode(SUT.Expression.self, from: data)
         #expect(decoded == original)
+    }
+}
+
+extension Test::Test.Expression.`Expression Tests`.`Edge Case` {
+    @Test
+    func `codable keeps the keys sourceCode and stringValue`() throws {
+        let expression = SUT.Expression(
+            id: 1,
+            code: "x == 42",
+            sourceLocation: .stub(),
+            values: [.init(label: "x", string: "42", typeDescription: "Int")]
+        )
+        let json = String(decoding: try JSONEncoder().encode(expression), as: UTF8.self)
+        #expect(json.contains("\"sourceCode\""))
+        #expect(json.contains("\"stringValue\""))
+        #expect(try JSONDecoder().decode(SUT.Expression.self, from: Data(json.utf8)) == expression)
     }
 }

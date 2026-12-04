@@ -28,7 +28,7 @@ extension `Strategy Tests`.Unit {
             diffing: .text,
             snapshot: { "\($0)" }
         )
-        #expect(strategy.syncSnapshot!(42) == "42")
+        #expect(strategy.synchronous!(42) == "42")
     }
 
     @Test
@@ -76,7 +76,7 @@ extension `Strategy Tests`.Unit {
     func `pullback transforms value`() {
         let intStrategy = SUT.Snapshot.Strategy<String, String>.text
             .pullback { (n: Int) in "\(n)" }
-        #expect(intStrategy.syncSnapshot!(42) == "42")
+        #expect(intStrategy.synchronous!(42) == "42")
         #expect(intStrategy.isSynchronous)
     }
 
@@ -90,7 +90,7 @@ extension `Strategy Tests`.Unit {
     @Test
     func `description strategy uses String describing`() {
         let strategy: SUT.Snapshot.Strategy<Int, String> = .description()
-        #expect(strategy.syncSnapshot!(42) == "42")
+        #expect(strategy.synchronous!(42) == "42")
     }
 }
 
@@ -100,13 +100,13 @@ extension `Strategy Tests`.`Edge Case` {
         let strategy = SUT.Snapshot.Strategy<String, String>.text
             .pullback { (n: Int) in "\(n)" }
             .pullback { (arr: [Int]) in arr.first! }
-        #expect(strategy.syncSnapshot!([99]) == "99")
+        #expect(strategy.synchronous!([99]) == "99")
     }
 
     @Test
     func `async pullback produces async-only strategy`() async {
         let strategy = SUT.Snapshot.Strategy<String, String>.text
-            .asyncPullback { (n: Int) in Async.Callback(value: "\(n)") }
+            .pullback(asynchronous: { (n: Int) in Async.Callback(value: "\(n)") })
         #expect(!strategy.isSynchronous)
         let result = await strategy.capture(42)
         #expect(result == "42")

@@ -32,14 +32,14 @@ extension Test.Trait.Kind: CustomStringConvertible {
             return if isEnabled {
                 ".enabled"
             } else if let comment {
-                ".disabled(\"\(comment.plainText)\")"
+                ".disabled(\"\(comment.plain)\")"
             } else {
                 ".disabled"
             }
 
         case .bug(let id, let comment):
             guard let comment else { return ".bug(\"\(id)\")" }
-            return ".bug(\"\(id)\", \"\(comment.plainText)\")"
+            return ".bug(\"\(id)\", \"\(comment.plain)\")"
 
         case .serialized:
             return ".serialized"

@@ -34,7 +34,7 @@ extension `Redaction Tests`.Unit {
         let base = SUT.Snapshot.Strategy<String, String>.lines
         let redacted = base.redacting([])
         #expect(redacted.pathExtension == base.pathExtension)
-        #expect(redacted.syncSnapshot!("test") == base.syncSnapshot!("test"))
+        #expect(redacted.synchronous!("test") == base.synchronous!("test"))
     }
 
     @Test func `strategy redacting wraps sync capture`() {
@@ -47,7 +47,7 @@ extension `Redaction Tests`.Unit {
         let redacted = base.redacting(redaction)
 
         #expect(redacted.isSynchronous)
-        #expect(redacted.syncSnapshot!(42) == "[42]")
+        #expect(redacted.synchronous!(42) == "[42]")
     }
 
     @Test func `strategy redacting wraps async capture`() async {
@@ -69,7 +69,7 @@ extension `Redaction Tests`.Unit {
         let base = SUT.Snapshot.Strategy<String, String>.text
         let redacted = base.redacting([r1, r2])
 
-        #expect(redacted.syncSnapshot!("hello") == "HELLO!")
+        #expect(redacted.synchronous!("hello") == "HELLO!")
     }
 
     @Test func `single redaction convenience delegates to array variant`() {
@@ -78,7 +78,7 @@ extension `Redaction Tests`.Unit {
         let fromSingle = base.redacting(redaction)
         let fromArray = base.redacting([redaction])
 
-        #expect(fromSingle.syncSnapshot!("abc") == fromArray.syncSnapshot!("abc"))
+        #expect(fromSingle.synchronous!("abc") == fromArray.synchronous!("abc"))
     }
 }
 

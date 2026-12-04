@@ -26,7 +26,7 @@ extension Test.Issue.Kind: CustomStringConvertible {
     public var description: String {
         switch self {
         case .unconditional(let message):
-            return "Unconditional failure: \(message.plainText)"
+            return "Unconditional failure: \(message.plain)"
 
         case .expectationFailed(let id):
             return "Expectation failed (id: \(id.underlying))"
@@ -35,7 +35,7 @@ extension Test.Issue.Kind: CustomStringConvertible {
             return "Confirmation miscounted: expected \(expected), got \(actual)"
 
         case .errorCaught(let type, let description):
-            return "Error caught (\(type)): \(description.plainText)"
+            return "Error caught (\(type)): \(description.plain)"
 
         case .timeLimitExceeded(let limit):
             return "Time limit exceeded: \(limit)"
@@ -44,10 +44,10 @@ extension Test.Issue.Kind: CustomStringConvertible {
             return "Known issue was not recorded"
 
         case .apiMisused(let message):
-            return "API misuse: \(message.plainText)"
+            return "API misuse: \(message.plain)"
 
         case .system(let message):
-            return "System error: \(message.plainText)"
+            return "System error: \(message.plain)"
         }
     }
 }

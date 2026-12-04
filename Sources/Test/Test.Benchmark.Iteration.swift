@@ -1,3 +1,5 @@
+public import Cardinal
+
 extension Test.Benchmark {
 
     public struct Iteration: Sendable, Hashable {
@@ -7,12 +9,22 @@ extension Test.Benchmark {
         public var warmup: Int
 
         public init(
-            count: Int = 10,
-            warmup: Int = 0
+            count: Cardinal = 10,
+            warmup: Cardinal = 0
         ) {
-            self.count = count
-            self.warmup = warmup
+            self.count = Int(clamping: count)
+            self.warmup = Int(clamping: warmup)
         }
+    }
+}
+
+extension Test.Benchmark.Iteration {
+
+    @_disfavoredOverload
+    @available(*, deprecated, message: "init(count:warmup:) takes Cardinal counts: init(count: Cardinal(UInt(n)), warmup: Cardinal(UInt(m)))")
+    public init<Integer: BinaryInteger>(count: Integer, warmup: Integer = 0) {
+        self.count = Int(count)
+        self.warmup = Int(warmup)
     }
 }
 

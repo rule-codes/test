@@ -31,14 +31,14 @@ extension Test.Expectation {
 extension Test.Expectation.Failure: CustomStringConvertible {
 
     public var description: String {
-        var result = message.plainText
+        var result = message.plain
 
         if let expected, let actual {
             result += " (expected: \(expected.description), actual: \(actual.description))"
         }
 
         if let comment {
-            result += " — \(comment.plainText)"
+            result += " — \(comment.plain)"
         }
 
         return result

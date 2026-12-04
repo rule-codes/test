@@ -23,7 +23,7 @@ extension Test::Test.Text.`Text Tests`.Unit {
     @Test
     func `string literal creates text`() {
         let text: SUT.Text = "hello"
-        #expect(text.plainText == "hello")
+        #expect(text.plain == "hello")
     }
 
     @Test
@@ -36,12 +36,12 @@ extension Test::Test.Text.`Text Tests`.Unit {
     }
 
     @Test
-    func `plainText concatenates all segment content`() {
+    func `plain concatenates all segment content`() {
         let text = SUT.Text([
             .init("hello ", style: .plain),
             .init("world", style: .emphasis),
         ])
-        #expect(text.plainText == "hello world")
+        #expect(text.plain == "hello world")
     }
 
     @Test
@@ -55,7 +55,7 @@ extension Test::Test.Text.`Text Tests`.Unit {
         let a: SUT.Text = "hello "
         let b: SUT.Text = "world"
         let combined = a + b
-        #expect(combined.plainText == "hello world")
+        #expect(combined.plain == "hello world")
         #expect(combined.segments.count == 2)
     }
 
@@ -95,6 +95,6 @@ extension Test::Test.Text.`Text Tests`.`Edge Case` {
     func `plus-equals appends segments`() {
         var text: SUT.Text = "hello"
         text += " world"
-        #expect(text.plainText == "hello world")
+        #expect(text.plain == "hello world")
     }
 }
