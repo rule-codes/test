@@ -51,9 +51,18 @@ extension Test.Expression {
         id: ID,
         sourceCode: String,
         sourceLocation: Source.Location,
-        values: [Value] = []
+        values: [Value]
     ) {
         self.init(id: id, code: sourceCode, sourceLocation: sourceLocation, values: values)
+    }
+
+    @available(*, deprecated, renamed: "init(id:code:sourceLocation:)")
+    public init(
+        id: ID,
+        sourceCode: String,
+        sourceLocation: Source.Location
+    ) {
+        self.init(id: id, code: sourceCode, sourceLocation: sourceLocation)
     }
 }
 
