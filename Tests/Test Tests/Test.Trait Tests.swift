@@ -6,16 +6,17 @@ import Testing
 
 private typealias SUT = Test::Test
 
-@Suite
-struct `Test.Trait` {
-    @Suite struct Unit {}
-    @Suite struct `Edge Case` {}
+extension Test::Test.Trait {
+    @Suite struct `Trait Tests` {
+        @Suite struct Unit {}
+        @Suite struct `Edge Case` {}
+    }
 }
 
-extension `Test.Trait`.Unit {
+extension Test::Test.Trait.`Trait Tests`.Unit {
     @Test
-    func `timeLimit factory`() {
-        let trait = SUT.Trait.timeLimit(.seconds(30))
+    func `time limit factory`() {
+        let trait = SUT.Trait.time(limit: .seconds(30))
         #expect(trait.kind == .timeLimit(.seconds(30)))
     }
 
@@ -92,7 +93,7 @@ extension `Test.Trait`.Unit {
     }
 }
 
-extension `Test.Trait`.`Edge Case` {
+extension Test::Test.Trait.`Trait Tests`.`Edge Case` {
     @Test
     func `codable round-trip for tag`() throws {
         let original = SUT.Trait.tag("smoke")
@@ -102,8 +103,8 @@ extension `Test.Trait`.`Edge Case` {
     }
 
     @Test
-    func `codable round-trip for timeLimit`() throws {
-        let original = SUT.Trait.timeLimit(.seconds(10))
+    func `codable round-trip for time limit`() throws {
+        let original = SUT.Trait.time(limit: .seconds(10))
         let data = try JSONEncoder().encode(original)
         let decoded = try JSONDecoder().decode(SUT.Trait.self, from: data)
         #expect(decoded == original)
@@ -115,5 +116,23 @@ extension `Test.Trait`.`Edge Case` {
         let data = try JSONEncoder().encode(original)
         let decoded = try JSONDecoder().decode(SUT.Trait.self, from: data)
         #expect(decoded == original)
+    }
+}
+
+extension Test::Test.Trait.`Trait Tests`.`Edge Case` {
+    @Test
+    func `timed with tracked allocations`() {
+        let trait = SUT.Trait.timed(iterations: 5, allocations: .tracked)
+        guard case .timed(let config) = trait.kind else {
+            Issue.record("expected a timed trait")
+            return
+        }
+        #expect(config.iteration.count == 5)
+        #expect(config.evaluation.trackAllocations)
+    }
+
+    @Test
+    func `enabled evaluates its condition once`() {
+        #expect(SUT.Trait.enabled(if: 1 + 1 == 2).kind == .enabled(true, nil))
     }
 }

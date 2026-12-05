@@ -4,12 +4,13 @@ import Testing
 
 private typealias SUT = Test::Test
 
-@Suite
-struct `Test.Attachment` {
-    @Suite struct Unit {}
+extension Test::Test.Attachment {
+    @Suite struct `Attachment Tests` {
+        @Suite struct Unit {}
+    }
 }
 
-extension `Test.Attachment`.Unit {
+extension Test::Test.Attachment.`Attachment Tests`.Unit {
 
     @Test func `init from bytes stores name and bytes`() {
         let attachment = SUT.Attachment(name: "diff.bin", bytes: ([0x48, 0x49] as [UInt8]).map(Byte.init(bitPattern:)))

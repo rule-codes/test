@@ -5,18 +5,18 @@ import Testing
 private typealias SUT = Test::Test
 
 @Suite
-struct `Test.Snapshot.Diffing` {
+struct `Diffing Tests` {
     @Suite struct Unit {}
     @Suite struct `Edge Case` {}
 }
 
-extension `Test.Snapshot.Diffing`.Unit {
+extension `Diffing Tests`.Unit {
     @Test
     func `text diffing round-trips through bytes`() {
         let diffing = SUT.Snapshot.Diffing<String>.text
         let original = "hello world"
-        let bytes = diffing.toBytes(original)
-        let restored = diffing.fromBytes(bytes)
+        let bytes = diffing.serialize(original)
+        let restored = diffing.parse(bytes)
         #expect(restored == original)
     }
 
@@ -38,8 +38,8 @@ extension `Test.Snapshot.Diffing`.Unit {
     func `lines diffing round-trips through bytes`() {
         let diffing = SUT.Snapshot.Diffing<String>.lines
         let original = "line1\nline2\nline3"
-        let bytes = diffing.toBytes(original)
-        let restored = diffing.fromBytes(bytes)
+        let bytes = diffing.serialize(original)
+        let restored = diffing.parse(bytes)
         #expect(restored == original)
     }
 
@@ -56,15 +56,15 @@ extension `Test.Snapshot.Diffing`.Unit {
         let diffing = SUT.Snapshot.Diffing<String>.lines
         let result = diffing.diff("a\nb\nc", "a\nx\nc")
         #expect(result != nil)
-        #expect(result?.unifiedDiff != nil)
+        #expect(result?.unified != nil)
     }
 
     @Test
     func `data diffing round-trips through bytes`() {
         let diffing = SUT.Snapshot.Diffing<[Byte]>.data
         let original: [Byte] = ([0x01, 0x02, 0x03] as [UInt8]).map(Byte.init(bitPattern:))
-        let bytes = diffing.toBytes(original)
-        let restored = diffing.fromBytes(bytes)
+        let bytes = diffing.serialize(original)
+        let restored = diffing.parse(bytes)
         #expect(restored == original)
     }
 
@@ -84,7 +84,7 @@ extension `Test.Snapshot.Diffing`.Unit {
     }
 }
 
-extension `Test.Snapshot.Diffing`.`Edge Case` {
+extension `Diffing Tests`.`Edge Case` {
     @Test
     func `lines diffing identical multiline strings are equal`() {
         let diffing = SUT.Snapshot.Diffing<String>.lines

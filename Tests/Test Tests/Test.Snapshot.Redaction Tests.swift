@@ -1,5 +1,4 @@
 import Async
-import Async_Primitive
 import Byte
 import Test
 import Testing
@@ -7,12 +6,12 @@ import Testing
 private typealias SUT = Test::Test
 
 @Suite
-struct `Test.Snapshot.Redaction` {
+struct `Redaction Tests` {
     @Suite struct Unit {}
     @Suite struct Integration {}
 }
 
-extension `Test.Snapshot.Redaction`.Unit {
+extension `Redaction Tests`.Unit {
 
     @Test func `apply closure transforms format`() {
         let redaction = SUT.Snapshot.Redaction<String>(apply: { $0.uppercased() })
@@ -35,7 +34,7 @@ extension `Test.Snapshot.Redaction`.Unit {
         let base = SUT.Snapshot.Strategy<String, String>.lines
         let redacted = base.redacting([])
         #expect(redacted.pathExtension == base.pathExtension)
-        #expect(redacted.syncSnapshot!("test") == base.syncSnapshot!("test"))
+        #expect(redacted.synchronous!("test") == base.synchronous!("test"))
     }
 
     @Test func `strategy redacting wraps sync capture`() {
@@ -48,7 +47,7 @@ extension `Test.Snapshot.Redaction`.Unit {
         let redacted = base.redacting(redaction)
 
         #expect(redacted.isSynchronous)
-        #expect(redacted.syncSnapshot!(42) == "[42]")
+        #expect(redacted.synchronous!(42) == "[42]")
     }
 
     @Test func `strategy redacting wraps async capture`() async {
@@ -70,7 +69,7 @@ extension `Test.Snapshot.Redaction`.Unit {
         let base = SUT.Snapshot.Strategy<String, String>.text
         let redacted = base.redacting([r1, r2])
 
-        #expect(redacted.syncSnapshot!("hello") == "HELLO!")
+        #expect(redacted.synchronous!("hello") == "HELLO!")
     }
 
     @Test func `single redaction convenience delegates to array variant`() {
@@ -79,11 +78,11 @@ extension `Test.Snapshot.Redaction`.Unit {
         let fromSingle = base.redacting(redaction)
         let fromArray = base.redacting([redaction])
 
-        #expect(fromSingle.syncSnapshot!("abc") == fromArray.syncSnapshot!("abc"))
+        #expect(fromSingle.synchronous!("abc") == fromArray.synchronous!("abc"))
     }
 }
 
-extension `Test.Snapshot.Redaction`.Integration {
+extension `Redaction Tests`.Integration {
 
     @Test func `redacted strategy preserves path extension`() {
         let base = SUT.Snapshot.Strategy<String, String>(

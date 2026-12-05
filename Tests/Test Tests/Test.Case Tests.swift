@@ -5,13 +5,14 @@ import Testing
 
 private typealias SUT = Test::Test
 
-@Suite
-struct `Test.Case` {
-    @Suite struct Unit {}
-    @Suite struct `Edge Case` {}
+extension Test::Test.Case {
+    @Suite struct `Case Tests` {
+        @Suite struct Unit {}
+        @Suite struct `Edge Case` {}
+    }
 }
 
-extension `Test.Case`.Unit {
+extension Test::Test.Case.`Case Tests`.Unit {
     @Test
     func `init stores id and arguments`() {
         let testCase = SUT.Case(id: 42, arguments: "(x: 1, y: 2)")
@@ -26,7 +27,7 @@ extension `Test.Case`.Unit {
     }
 }
 
-extension `Test.Case`.`Edge Case` {
+extension Test::Test.Case.`Case Tests`.`Edge Case` {
     @Test
     func `codable round-trip`() throws {
         let original = SUT.Case(id: 99, arguments: "(a: true)")

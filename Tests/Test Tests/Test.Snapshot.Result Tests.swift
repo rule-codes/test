@@ -3,13 +3,14 @@ import Testing
 
 private typealias SUT = Test::Test
 
-@Suite
-struct `Test.Snapshot.Result` {
-    @Suite struct Unit {}
-    @Suite struct `Edge Case` {}
+extension Test::Test.Snapshot.Result {
+    @Suite struct `Result Tests` {
+        @Suite struct Unit {}
+        @Suite struct `Edge Case` {}
+    }
 }
 
-extension `Test.Snapshot.Result`.Unit {
+extension Test::Test.Snapshot.Result.`Result Tests`.Unit {
     @Test
     func `matched is passing`() {
         let result = SUT.Snapshot.Result.matched
@@ -47,7 +48,7 @@ extension `Test.Snapshot.Result`.Unit {
     }
 }
 
-extension `Test.Snapshot.Result`.`Edge Case` {
+extension Test::Test.Snapshot.Result.`Result Tests`.`Edge Case` {
     @Test
     func `description is non-empty for all cases`() {
         let cases: [SUT.Snapshot.Result] = [

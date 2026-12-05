@@ -29,17 +29,17 @@ extension Test.Trait.Kind: CustomStringConvertible {
             return ".tag(\"\(name)\")"
 
         case .enabled(let isEnabled, let comment):
-            if isEnabled {
-                return ".enabled"
+            return if isEnabled {
+                ".enabled"
             } else if let comment {
-                return ".disabled(\"\(comment.plainText)\")"
+                ".disabled(\"\(comment.plain)\")"
             } else {
-                return ".disabled"
+                ".disabled"
             }
 
         case .bug(let id, let comment):
             guard let comment else { return ".bug(\"\(id)\")" }
-            return ".bug(\"\(id)\", \"\(comment.plainText)\")"
+            return ".bug(\"\(id)\", \"\(comment.plain)\")"
 
         case .serialized:
             return ".serialized"

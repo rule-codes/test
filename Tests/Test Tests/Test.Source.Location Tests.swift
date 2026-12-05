@@ -5,13 +5,14 @@ import Test
 import Testing
 import Text
 
-@Suite
-struct `Source.Location` {
-    @Suite struct Unit {}
-    @Suite struct `Edge Case` {}
+extension Source.Location {
+    @Suite struct `Location Tests` {
+        @Suite struct Unit {}
+        @Suite struct `Edge Case` {}
+    }
 }
 
-extension `Source.Location`.Unit {
+extension Source.Location.`Location Tests`.Unit {
     @Test
     func `init stores all properties`() {
         let location = Source.Location(
@@ -54,7 +55,7 @@ extension `Source.Location`.Unit {
     }
 }
 
-extension `Source.Location`.`Edge Case` {
+extension Source.Location.`Location Tests`.`Edge Case` {
     @Test
     func `comparison orders by fileID then line then column`() {
         let a = Source.Location(fileID: "A/F.swift", line: 1, column: 1)

@@ -5,15 +5,20 @@ import Testing
 
 private typealias SUT = Test::Test
 
-@Suite
-struct `Test Benchmark Complexity Tests` {
-
-    @Suite struct Class {}
-    @Suite struct Evidence {}
-    @Suite struct `Edge Case` {}
+extension Test::Test.Benchmark.Complexity {
+    @Suite struct `Complexity Tests` {
+        @Suite struct Unit {}
+        @Suite struct `Edge Case` {}
+    }
 }
 
-extension `Test Benchmark Complexity Tests`.Class {
+extension Test::Test.Benchmark.Complexity.Class {
+    @Suite struct `Class Tests` {
+        @Suite struct Unit {}
+    }
+}
+
+extension Test::Test.Benchmark.Complexity.Class.`Class Tests`.Unit {
 
     @Test
     func `comparable ordering matches growth rate`() {
@@ -59,7 +64,7 @@ extension `Test Benchmark Complexity Tests`.Class {
     }
 }
 
-extension `Test Benchmark Complexity Tests`.Evidence {
+extension Test::Test.Benchmark.Complexity.`Complexity Tests`.Unit {
 
     @Test
     func `linear data produces exponent near 1`() {
@@ -217,7 +222,7 @@ extension `Test Benchmark Complexity Tests`.Evidence {
     }
 }
 
-extension `Test Benchmark Complexity Tests`.`Edge Case` {
+extension Test::Test.Benchmark.Complexity.`Complexity Tests`.`Edge Case` {
 
     @Test
     func `single point returns degenerate evidence`() {

@@ -4,11 +4,11 @@ import Testing
 private typealias SUT = Test::Test
 
 @Suite
-struct `Test.Snapshot.Faceted` {
+struct `Faceted Tests` {
     @Suite struct Unit {}
 }
 
-extension `Test.Snapshot.Faceted`.Unit {
+extension `Faceted Tests`.Unit {
 
     @Test func `init stores primary and facets`() {
         let primary = SUT.Snapshot.Strategy<String, String>.lines

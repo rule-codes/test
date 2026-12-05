@@ -7,7 +7,7 @@ extension Test {
 
         public let id: ID
 
-        public let sourceCode: String
+        public let code: String
 
         public let sourceLocation: Source.Location
 
@@ -15,12 +15,12 @@ extension Test {
 
         public init(
             id: ID,
-            sourceCode: String,
+            code: String,
             sourceLocation: Source.Location,
             values: [Value] = []
         ) {
             self.id = id
-            self.sourceCode = sourceCode
+            self.code = code
             self.sourceLocation = sourceLocation
             self.values = values
         }
@@ -35,10 +35,45 @@ extension Test.Expression {
 extension Test.Expression: CustomStringConvertible {
 
     public var description: String {
-        sourceCode
+        code
+    }
+}
+
+extension Test.Expression {
+
+    @available(*, deprecated, renamed: "code")
+    public var sourceCode: String {
+        code
+    }
+
+    @available(*, deprecated, renamed: "init(id:code:sourceLocation:values:)")
+    public init(
+        id: ID,
+        sourceCode: String,
+        sourceLocation: Source.Location,
+        values: [Value]
+    ) {
+        self.init(id: id, code: sourceCode, sourceLocation: sourceLocation, values: values)
+    }
+
+    @available(*, deprecated, renamed: "init(id:code:sourceLocation:)")
+    public init(
+        id: ID,
+        sourceCode: String,
+        sourceLocation: Source.Location
+    ) {
+        self.init(id: id, code: sourceCode, sourceLocation: sourceLocation)
     }
 }
 
 #if !hasFeature(Embedded)
-    extension Test.Expression: Codable {}
+    extension Test.Expression: Codable {
+
+        private enum CodingKeys: Swift::String, CodingKey {
+            case id
+            case code = "sourceCode"
+            case sourceLocation
+            case values
+        }
+    }
 #endif

@@ -49,6 +49,11 @@ extension Test {
     }
 }
 
+extension Test.Event {
+
+    public typealias Kind = Tagged<Test.Event, Swift::String>
+}
+
 extension Test.Event: CustomStringConvertible {
 
     public var description: String {
@@ -71,7 +76,7 @@ extension Test.Event: CustomStringConvertible {
             parts.append(testCase.arguments)
         }
         if let reason {
-            parts.append(reason.plainText)
+            parts.append(reason.plain)
         }
         if let expectation {
             parts.append(expectation.isPassing ? "passed" : "failed")

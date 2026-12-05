@@ -4,13 +4,14 @@ import Testing
 
 private typealias SUT = Test::Test
 
-@Suite
-struct `Test.Text` {
-    @Suite struct Unit {}
-    @Suite struct `Edge Case` {}
+extension Test::Test.Text {
+    @Suite struct `Text Tests` {
+        @Suite struct Unit {}
+        @Suite struct `Edge Case` {}
+    }
 }
 
-extension `Test.Text`.Unit {
+extension Test::Test.Text.`Text Tests`.Unit {
     @Test
     func `init from string creates single plain segment`() {
         let text = SUT.Text("hello")
@@ -22,7 +23,7 @@ extension `Test.Text`.Unit {
     @Test
     func `string literal creates text`() {
         let text: SUT.Text = "hello"
-        #expect(text.plainText == "hello")
+        #expect(text.plain == "hello")
     }
 
     @Test
@@ -35,12 +36,12 @@ extension `Test.Text`.Unit {
     }
 
     @Test
-    func `plainText concatenates all segment content`() {
+    func `plain concatenates all segment content`() {
         let text = SUT.Text([
             .init("hello ", style: .plain),
             .init("world", style: .emphasis),
         ])
-        #expect(text.plainText == "hello world")
+        #expect(text.plain == "hello world")
     }
 
     @Test
@@ -54,7 +55,7 @@ extension `Test.Text`.Unit {
         let a: SUT.Text = "hello "
         let b: SUT.Text = "world"
         let combined = a + b
-        #expect(combined.plainText == "hello world")
+        #expect(combined.plain == "hello world")
         #expect(combined.segments.count == 2)
     }
 
@@ -71,7 +72,7 @@ extension `Test.Text`.Unit {
     }
 }
 
-extension `Test.Text`.`Edge Case` {
+extension Test::Test.Text.`Text Tests`.`Edge Case` {
     @Test
     func `empty text is empty`() {
         let text = SUT.Text("")
@@ -94,6 +95,6 @@ extension `Test.Text`.`Edge Case` {
     func `plus-equals appends segments`() {
         var text: SUT.Text = "hello"
         text += " world"
-        #expect(text.plainText == "hello world")
+        #expect(text.plain == "hello world")
     }
 }

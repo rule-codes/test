@@ -4,13 +4,14 @@ import Testing
 
 private typealias SUT = Test::Test
 
-@Suite
-struct `Test.Snapshot.Recording` {
-    @Suite struct Unit {}
-    @Suite struct `Edge Case` {}
+extension Test::Test.Snapshot.Recording {
+    @Suite struct `Recording Tests` {
+        @Suite struct Unit {}
+        @Suite struct `Edge Case` {}
+    }
 }
 
-extension `Test.Snapshot.Recording`.Unit {
+extension Test::Test.Snapshot.Recording.`Recording Tests`.Unit {
     @Test
     func `allCases has four modes`() {
         #expect(SUT.Snapshot.Recording.allCases.count == 4)
@@ -32,7 +33,7 @@ extension `Test.Snapshot.Recording`.Unit {
     }
 }
 
-extension `Test.Snapshot.Recording`.`Edge Case` {
+extension Test::Test.Snapshot.Recording.`Recording Tests`.`Edge Case` {
     @Test
     func `codable round-trip for all cases`() throws {
         for original in SUT.Snapshot.Recording.allCases {

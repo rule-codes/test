@@ -1,3 +1,4 @@
+public import Cardinal
 public import Sample
 public import Source
 import Source_Standard_Library_Integration
@@ -22,7 +23,7 @@ extension Test {
 
 extension Test.Trait {
 
-    public static func timeLimit(_ duration: Swift.Duration) -> Self {
+    public static func time(limit duration: Swift.Duration) -> Self {
         Self(kind: .timeLimit(duration))
     }
 
@@ -30,8 +31,8 @@ extension Test.Trait {
         Self(kind: .tag(name))
     }
 
-    public static func enabled(if condition: Bool, _ comment: Test.Text? = nil) -> Self {
-        Self(kind: .enabled(condition, comment))
+    public static func enabled(if condition: @autoclosure () -> Bool, _ comment: Test.Text? = nil) -> Self {
+        Self(kind: .enabled(condition(), comment))
     }
 
     public static func disabled(_ comment: Test.Text? = nil) -> Self {
@@ -55,8 +56,45 @@ extension Test.Trait {
     }
 
     public static func timed(
-        iterations: Int = 10,
-        warmup: Int = 0,
+        iterations: Cardinal = 10,
+        warmup: Cardinal = 0,
+        threshold: Swift.Duration? = nil,
+        metric: Test.Benchmark.Metric = .median,
+        baselineTolerance: Double? = nil,
+        allocations: Test.Benchmark.Allocations = .untracked
+    ) -> Self {
+        Self(
+            kind: .timed(
+                .init(
+                    iteration: .init(count: iterations, warmup: warmup),
+                    evaluation: .init(
+                        threshold: threshold,
+                        metric: metric,
+                        baselineTolerance: baselineTolerance,
+                        trackAllocations: allocations == .tracked
+                    )
+                )
+            )
+        )
+    }
+}
+
+extension Test.Trait {
+
+    @available(*, deprecated, renamed: "time(limit:)")
+    public static func timeLimit(_ duration: Swift.Duration) -> Self {
+        time(limit: duration)
+    }
+
+    @_disfavoredOverload
+    @available(
+        *,
+        deprecated,
+        message: "timed(iterations:warmup:threshold:metric:baselineTolerance:allocations:) takes Cardinal counts, and allocations: .tracked or .untracked in place of trackAllocations:"
+    )
+    public static func timed<Integer: BinaryInteger>(
+        iterations: Integer,
+        warmup: Integer = 0,
         threshold: Swift.Duration? = nil,
         metric: Test.Benchmark.Metric = .median,
         baselineTolerance: Double? = nil,

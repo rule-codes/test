@@ -5,18 +5,19 @@ import Testing
 
 private typealias SUT = Test::Test
 
-@Suite
-struct `Test.Expectation` {
-    @Suite struct Unit {}
-    @Suite struct `Edge Case` {}
+extension Test::Test.Expectation {
+    @Suite struct `Expectation Tests` {
+        @Suite struct Unit {}
+        @Suite struct `Edge Case` {}
+    }
 }
 
-extension `Test.Expectation`.Unit {
+extension Test::Test.Expectation.`Expectation Tests`.Unit {
     @Test
     func `passing expectation`() {
         let expr = SUT.Expression(
             id: 1,
-            sourceCode: "x == 42",
+            code: "x == 42",
             sourceLocation: .stub()
         )
         let expectation = SUT.Expectation(
@@ -33,7 +34,7 @@ extension `Test.Expectation`.Unit {
     func `failing expectation with failure`() {
         let expr = SUT.Expression(
             id: 1,
-            sourceCode: "x == 42",
+            code: "x == 42",
             sourceLocation: .stub()
         )
         let failure = SUT.Expectation.Failure(
@@ -54,14 +55,14 @@ extension `Test.Expectation`.Unit {
     func `Failure stores all fields`() {
         let failure = SUT.Expectation.Failure(
             message: "mismatch",
-            expected: .init(stringValue: "42", typeDescription: "Int"),
-            actual: .init(stringValue: "0", typeDescription: "Int"),
+            expected: .init(string: "42", typeDescription: "Int"),
+            actual: .init(string: "0", typeDescription: "Int"),
             difference: "expected 42, got 0",
             comment: "check initial value"
         )
-        #expect(failure.message.plainText == "mismatch")
-        #expect(failure.expected?.stringValue == "42")
-        #expect(failure.actual?.stringValue == "0")
+        #expect(failure.message.plain == "mismatch")
+        #expect(failure.expected?.string == "42")
+        #expect(failure.actual?.string == "0")
         #expect(failure.difference != nil)
         #expect(failure.comment != nil)
     }
@@ -76,12 +77,12 @@ extension `Test.Expectation`.Unit {
     }
 }
 
-extension `Test.Expectation`.`Edge Case` {
+extension Test::Test.Expectation.`Expectation Tests`.`Edge Case` {
     @Test
     func `codable round-trip for passing`() throws {
         let original = SUT.Expectation(
             id: 1,
-            expression: .init(id: 1, sourceCode: "true", sourceLocation: .stub()),
+            expression: .init(id: 1, code: "true", sourceLocation: .stub()),
             isPassing: true
         )
         let data = try JSONEncoder().encode(original)
@@ -93,11 +94,11 @@ extension `Test.Expectation`.`Edge Case` {
     func `codable round-trip for failing with failure`() throws {
         let failure = SUT.Expectation.Failure(
             message: "mismatch",
-            expected: .init(stringValue: "42", typeDescription: "Int")
+            expected: .init(string: "42", typeDescription: "Int")
         )
         let original = SUT.Expectation(
             id: 2,
-            expression: .init(id: 1, sourceCode: "x == 42", sourceLocation: .stub()),
+            expression: .init(id: 1, code: "x == 42", sourceLocation: .stub()),
             isPassing: false,
             failure: failure
         )
@@ -107,11 +108,11 @@ extension `Test.Expectation`.`Edge Case` {
     }
 }
 
-extension `Test.Expectation`.`Edge Case` {
+extension Test::Test.Expectation.`Expectation Tests`.`Edge Case` {
     static func encoded(isPassing: Bool) throws -> [String: Any] {
         let expectation = SUT.Expectation(
             id: 7,
-            expression: SUT.Expression(id: 1, sourceCode: "x == 42", sourceLocation: .stub()),
+            expression: SUT.Expression(id: 1, code: "x == 42", sourceLocation: .stub()),
             isPassing: isPassing,
             failure: isPassing ? nil : SUT.Expectation.Failure(message: "Expected 42, got 0")
         )

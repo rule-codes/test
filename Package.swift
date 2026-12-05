@@ -21,14 +21,20 @@ let package = Package(
             targets: ["Test Standard Library Integration"]
         ),
         .library(
-            name: "Test Apple Foundation Integration",
-            targets: ["Test Apple Foundation Integration"]
-        ),
-        .library(
             name: "Test Benchmark",
             targets: ["Test Benchmark"]
         ),
         .library(name: "Test Apple", targets: ["Test Apple"]),
+    ],
+    traits: [
+        .trait(
+            name: "Benchmark",
+            description: "Test Benchmark: Test.Benchmark.Modifier and the measurement bridge over swift-benchmark."
+        ),
+        .trait(
+            name: "Text",
+            description: "Test Apple: the adapter to Apple's Testing, which reads source coordinates through Text."
+        ),
     ],
     dependencies: [
         .package(
@@ -91,18 +97,12 @@ let package = Package(
                 .product(name: "Witness", package: "witness"),
                 .product(name: "Byte", package: "byte"),
                 .product(name: "Carrier", package: "carrier"),
+                .product(name: "Cardinal", package: "cardinal"),
             ]
         ),
         .target(
             name: "Test Standard Library Integration",
             dependencies: [.target(name: "Test")]
-        ),
-        .target(
-            name: "Test Apple Foundation Integration",
-            dependencies: [
-                .target(name: "Test"),
-                .target(name: "Test Standard Library Integration"),
-            ]
         ),
         .testTarget(
             name: "Test Tests",
@@ -130,7 +130,6 @@ let package = Package(
                 .target(name: "Test"),
                 .product(name: "Benchmark", package: "benchmark"),
                 .product(name: "Source", package: "source"),
-                .product(name: "Cardinal", package: "cardinal"),
             ]
         ),
         .target(
@@ -140,7 +139,6 @@ let package = Package(
                 .product(name: "Source", package: "source"),
                 .product(name: "Text", package: "text"),
                 .product(name: "Tagged", package: "tagged"),
-                .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "Byte", package: "byte"),
             ]
         ),
