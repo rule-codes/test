@@ -1,13 +1,13 @@
 import Numeric
-public import Sample
+import Sample
 
 extension Test.Benchmark.Complexity {
 
     public static func evidence(
-        from points: [(size: Int, metric: Duration)],
+        from points: [(size: Int, metric: Swift.Duration)],
         classes: [Class]
     ) -> Evidence {
-        let averaging = Sample.Averaging<Duration>.duration
+        let averaging = Sample.Averaging<Swift.Duration>.duration
 
         var data = points.map { (size: $0.size, seconds: averaging.project($0.metric)) }
         data.sort { $0.size < $1.size }
@@ -33,7 +33,7 @@ extension Test.Benchmark.Complexity {
                 candidates: [],
                 growthRatios: [],
                 monotonicity: Test.Benchmark.Trend(z: 0, interpretation: .none),
-                points: valid.map { (size: $0.size, metric: Duration.seconds($0.seconds)) },
+                points: valid.map { (size: $0.size, metric: Swift.Duration.seconds($0.seconds)) },
                 metricCV: .infinity
             )
         }
@@ -82,7 +82,7 @@ extension Test.Benchmark.Complexity {
             growthRatios.append(valid[i].seconds / valid[i - 1].seconds)
         }
 
-        let durations = valid.map { Duration.seconds($0.seconds) }
+        let durations = valid.map { Swift.Duration.seconds($0.seconds) }
         let monotonicity = Test.Benchmark.Trend.mannKendall(durations)
 
         let metricCV: Double
@@ -104,7 +104,7 @@ extension Test.Benchmark.Complexity {
             candidates: candidates,
             growthRatios: growthRatios,
             monotonicity: monotonicity,
-            points: valid.map { (size: $0.size, metric: Duration.seconds($0.seconds)) },
+            points: valid.map { (size: $0.size, metric: Swift.Duration.seconds($0.seconds)) },
             metricCV: metricCV
         )
     }

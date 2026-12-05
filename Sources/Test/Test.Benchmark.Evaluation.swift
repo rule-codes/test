@@ -3,7 +3,7 @@ extension Test.Benchmark {
 
     public struct Evaluation: Sendable, Hashable {
 
-        public var threshold: Duration?
+        public var threshold: Swift.Duration?
 
         public var metric: Metric
 
@@ -14,7 +14,7 @@ extension Test.Benchmark {
         public var printResults: Bool
 
         public init(
-            threshold: Duration? = nil,
+            threshold: Swift.Duration? = nil,
             metric: Metric = .median,
             baselineTolerance: Double? = nil,
             trackAllocations: Bool = false,

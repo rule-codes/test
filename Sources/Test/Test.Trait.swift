@@ -22,7 +22,7 @@ extension Test {
 
 extension Test.Trait {
 
-    public static func timeLimit(_ duration: Duration) -> Self {
+    public static func timeLimit(_ duration: Swift.Duration) -> Self {
         Self(kind: .timeLimit(duration))
     }
 
@@ -57,7 +57,7 @@ extension Test.Trait {
     public static func timed(
         iterations: Int = 10,
         warmup: Int = 0,
-        threshold: Duration? = nil,
+        threshold: Swift.Duration? = nil,
         metric: Test.Benchmark.Metric = .median,
         baselineTolerance: Double? = nil,
         trackAllocations: Bool = false

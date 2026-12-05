@@ -65,8 +65,8 @@ extension `Test Benchmark Complexity Tests`.Evidence {
     func `linear data produces exponent near 1`() {
 
         let sizes = [100, 1_000, 10_000, 100_000]
-        let points: [(size: Int, metric: Duration)] = sizes.map { n in
-            (size: n, metric: Duration.milliseconds(n / 10))
+        let points: [(size: Int, metric: Swift.Duration)] = sizes.map { n in
+            (size: n, metric: Swift.Duration.milliseconds(n / 10))
         }
 
         let evidence = SUT.Benchmark.Complexity.evidence(
@@ -88,9 +88,9 @@ extension `Test Benchmark Complexity Tests`.Evidence {
     func `quadratic data produces exponent near 2`() {
 
         let sizes = [100, 1_000, 10_000]
-        let points: [(size: Int, metric: Duration)] = sizes.map { n in
+        let points: [(size: Int, metric: Swift.Duration)] = sizes.map { n in
             let seconds = Double(n) * Double(n) * 1e-9
-            return (size: n, metric: Duration.seconds(seconds))
+            return (size: n, metric: Swift.Duration.seconds(seconds))
         }
 
         let evidence = SUT.Benchmark.Complexity.evidence(
@@ -105,9 +105,9 @@ extension `Test Benchmark Complexity Tests`.Evidence {
     @Test
     func `cubic data produces exponent near 3`() {
         let sizes = [10, 100, 1_000]
-        let points: [(size: Int, metric: Duration)] = sizes.map { n in
+        let points: [(size: Int, metric: Swift.Duration)] = sizes.map { n in
             let seconds = Double(n) * Double(n) * Double(n) * 1e-12
-            return (size: n, metric: Duration.seconds(seconds))
+            return (size: n, metric: Swift.Duration.seconds(seconds))
         }
 
         let evidence = SUT.Benchmark.Complexity.evidence(
@@ -122,8 +122,8 @@ extension `Test Benchmark Complexity Tests`.Evidence {
     @Test
     func `growth ratios are computed`() {
         let sizes = [100, 200, 400]
-        let points: [(size: Int, metric: Duration)] = sizes.map { n in
-            (size: n, metric: Duration.milliseconds(n))
+        let points: [(size: Int, metric: Swift.Duration)] = sizes.map { n in
+            (size: n, metric: Swift.Duration.milliseconds(n))
         }
 
         let evidence = SUT.Benchmark.Complexity.evidence(
@@ -139,9 +139,9 @@ extension `Test Benchmark Complexity Tests`.Evidence {
     @Test
     func `effective exponent matches theoretical for power laws`() {
         let sizes = [100, 1_000, 10_000, 100_000]
-        let points: [(size: Int, metric: Duration)] = sizes.map { n in
+        let points: [(size: Int, metric: Swift.Duration)] = sizes.map { n in
             let seconds = Double(n) * Double(n) * 1e-9
-            return (size: n, metric: Duration.seconds(seconds))
+            return (size: n, metric: Swift.Duration.seconds(seconds))
         }
 
         let evidence = SUT.Benchmark.Complexity.evidence(
@@ -163,8 +163,8 @@ extension `Test Benchmark Complexity Tests`.Evidence {
     @Test
     func `effective exponent for non-power-law classes`() {
         let sizes = [100, 1_000, 10_000, 100_000]
-        let points: [(size: Int, metric: Duration)] = sizes.map { n in
-            (size: n, metric: Duration.milliseconds(n / 10))
+        let points: [(size: Int, metric: Swift.Duration)] = sizes.map { n in
+            (size: n, metric: Swift.Duration.milliseconds(n / 10))
         }
 
         let evidence = SUT.Benchmark.Complexity.evidence(
@@ -184,8 +184,8 @@ extension `Test Benchmark Complexity Tests`.Evidence {
     @Test
     func `metric CV is near zero for constant durations`() {
         let sizes = [100, 1_000, 10_000, 100_000]
-        let points: [(size: Int, metric: Duration)] = sizes.map { n in
-            (size: n, metric: Duration.milliseconds(50))
+        let points: [(size: Int, metric: Swift.Duration)] = sizes.map { n in
+            (size: n, metric: Swift.Duration.milliseconds(50))
         }
 
         let evidence = SUT.Benchmark.Complexity.evidence(
@@ -199,8 +199,8 @@ extension `Test Benchmark Complexity Tests`.Evidence {
     @Test
     func `candidates sorted by R squared descending`() {
         let sizes = [100, 1_000, 10_000, 100_000]
-        let points: [(size: Int, metric: Duration)] = sizes.map { n in
-            (size: n, metric: Duration.milliseconds(n / 10))
+        let points: [(size: Int, metric: Swift.Duration)] = sizes.map { n in
+            (size: n, metric: Swift.Duration.milliseconds(n / 10))
         }
 
         let evidence = SUT.Benchmark.Complexity.evidence(
@@ -221,8 +221,8 @@ extension `Test Benchmark Complexity Tests`.`Edge Case` {
 
     @Test
     func `single point returns degenerate evidence`() {
-        let points: [(size: Int, metric: Duration)] = [
-            (size: 100, metric: Duration.milliseconds(10))
+        let points: [(size: Int, metric: Swift.Duration)] = [
+            (size: 100, metric: Swift.Duration.milliseconds(10))
         ]
 
         let evidence = SUT.Benchmark.Complexity.evidence(
@@ -237,11 +237,11 @@ extension `Test Benchmark Complexity Tests`.`Edge Case` {
 
     @Test
     func `zero duration points are filtered`() {
-        let points: [(size: Int, metric: Duration)] = [
+        let points: [(size: Int, metric: Swift.Duration)] = [
             (size: 100, metric: .zero),
-            (size: 1_000, metric: Duration.milliseconds(10)),
-            (size: 10_000, metric: Duration.milliseconds(100)),
-            (size: 100_000, metric: Duration.milliseconds(1000)),
+            (size: 1_000, metric: Swift.Duration.milliseconds(10)),
+            (size: 10_000, metric: Swift.Duration.milliseconds(100)),
+            (size: 100_000, metric: Swift.Duration.milliseconds(1000)),
         ]
 
         let evidence = SUT.Benchmark.Complexity.evidence(
@@ -254,10 +254,10 @@ extension `Test Benchmark Complexity Tests`.`Edge Case` {
 
     @Test
     func `unsorted input is handled`() {
-        let points: [(size: Int, metric: Duration)] = [
-            (size: 10_000, metric: Duration.milliseconds(100)),
-            (size: 100, metric: Duration.milliseconds(1)),
-            (size: 1_000, metric: Duration.milliseconds(10)),
+        let points: [(size: Int, metric: Swift.Duration)] = [
+            (size: 10_000, metric: Swift.Duration.milliseconds(100)),
+            (size: 100, metric: Swift.Duration.milliseconds(1)),
+            (size: 1_000, metric: Swift.Duration.milliseconds(10)),
         ]
 
         let evidence = SUT.Benchmark.Complexity.evidence(
@@ -271,7 +271,7 @@ extension `Test Benchmark Complexity Tests`.`Edge Case` {
 
     @Test
     func `empty input returns degenerate evidence`() {
-        let points: [(size: Int, metric: Duration)] = []
+        let points: [(size: Int, metric: Swift.Duration)] = []
 
         let evidence = SUT.Benchmark.Complexity.evidence(
             from: points,
@@ -287,9 +287,9 @@ extension `Test Benchmark Complexity Tests`.`Edge Case` {
 
     @Test
     func `a single distinct size returns degenerate evidence`() {
-        let points: [(size: Int, metric: Duration)] = [
-            (size: 100, metric: Duration.milliseconds(1)),
-            (size: 100, metric: Duration.milliseconds(2)),
+        let points: [(size: Int, metric: Swift.Duration)] = [
+            (size: 100, metric: Swift.Duration.milliseconds(1)),
+            (size: 100, metric: Swift.Duration.milliseconds(2)),
         ]
 
         let evidence = SUT.Benchmark.Complexity.evidence(
@@ -304,10 +304,10 @@ extension `Test Benchmark Complexity Tests`.`Edge Case` {
 
     @Test
     func `the constant class fits the horizontal line through the mean`() throws {
-        let points: [(size: Int, metric: Duration)] = [
-            (size: 100, metric: Duration.seconds(1)),
-            (size: 1_000, metric: Duration.seconds(2)),
-            (size: 10_000, metric: Duration.seconds(3)),
+        let points: [(size: Int, metric: Swift.Duration)] = [
+            (size: 100, metric: Swift.Duration.seconds(1)),
+            (size: 1_000, metric: Swift.Duration.seconds(2)),
+            (size: 10_000, metric: Swift.Duration.seconds(3)),
         ]
 
         let evidence = SUT.Benchmark.Complexity.evidence(

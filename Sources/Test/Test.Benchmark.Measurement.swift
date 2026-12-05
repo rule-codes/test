@@ -4,11 +4,11 @@ extension Test.Benchmark {
 
     public struct Measurement: Sendable {
 
-        public let durations: [Duration]
+        public let durations: [Swift.Duration]
 
-        public let batch: Sample.Batch<Duration>
+        public let batch: Sample.Batch<Swift.Duration>
 
-        public init(durations: [Duration]) {
+        public init(durations: [Swift.Duration]) {
             self.durations = durations
             self.batch = Sample.Batch(durations)
         }
@@ -17,51 +17,51 @@ extension Test.Benchmark {
 
 extension Test.Benchmark.Measurement {
 
-    public var min: Duration {
+    public var min: Swift.Duration {
         batch.min ?? .zero
     }
 
-    public var max: Duration {
+    public var max: Swift.Duration {
         batch.max ?? .zero
     }
 
-    public var median: Duration {
+    public var median: Swift.Duration {
         batch.median ?? .zero
     }
 
-    public var mean: Duration {
+    public var mean: Swift.Duration {
         batch.mean(using: .duration) ?? .zero
     }
 
-    public var p50: Duration {
+    public var p50: Swift.Duration {
         batch.p50 ?? .zero
     }
 
-    public var p75: Duration {
+    public var p75: Swift.Duration {
         batch.p75 ?? .zero
     }
 
-    public var p90: Duration {
+    public var p90: Swift.Duration {
         batch.p90 ?? .zero
     }
 
-    public var p95: Duration {
+    public var p95: Swift.Duration {
         batch.p95 ?? .zero
     }
 
-    public var p99: Duration {
+    public var p99: Swift.Duration {
         batch.p99 ?? .zero
     }
 
-    public var p999: Duration {
+    public var p999: Swift.Duration {
         batch.p999 ?? .zero
     }
 
-    public func percentile(_ p: Double) -> Duration {
+    public func percentile(_ p: Double) -> Swift.Duration {
         batch.percentile(p) ?? .zero
     }
 
-    public var standardDeviation: Duration {
+    public var standardDeviation: Swift.Duration {
         batch.standardDeviation(using: .duration) ?? .zero
     }
 
@@ -69,7 +69,7 @@ extension Test.Benchmark.Measurement {
         batch.coefficientOfVariation(using: .duration)
     }
 
-    public var medianAbsoluteDeviation: Duration? {
+    public var medianAbsoluteDeviation: Swift.Duration? {
         batch.medianAbsoluteDeviation
     }
 
@@ -91,7 +91,7 @@ extension Test.Benchmark.Measurement {
 
         public init(from decoder: any Decoder) throws {
             let container = try decoder.container(keyedBy: CodingKeys.self)
-            let durations = try container.decode([Duration].self, forKey: .durations)
+            let durations = try container.decode([Swift.Duration].self, forKey: .durations)
             self.durations = durations
             self.batch = Sample.Batch(durations)
         }
@@ -118,7 +118,7 @@ extension Test.Benchmark.Measurement: Comparable {
 extension Sample.Metric {
 
     @inlinable
-    public func extract(from measurement: Test.Benchmark.Measurement) -> Duration {
+    public func extract(from measurement: Test.Benchmark.Measurement) -> Swift.Duration {
         self.extract(from: measurement.batch, using: .duration) ?? .zero
     }
 }

@@ -1,14 +1,14 @@
-public import Sample
+import Sample
 
 extension Test.Benchmark.Trend {
 
-    public static func mannKendall(_ durations: [Duration]) -> Self {
+    public static func mannKendall(_ durations: [Swift.Duration]) -> Self {
         let n = durations.count
         guard n >= 3 else {
             return Self(z: 0, interpretation: .none)
         }
 
-        let averaging = Sample.Averaging<Duration>.duration
+        let averaging = Sample.Averaging<Swift.Duration>.duration
 
         var s: Int = 0
         (0..<(n - 1)).forEach { i in
