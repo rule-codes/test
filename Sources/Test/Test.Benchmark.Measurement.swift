@@ -67,13 +67,13 @@ extension Test.Benchmark.Measurement {
     }
 
     public var coefficientOfVariation: Double? {
-        batch.coefficientOfVariation(using: .duration)
+        batch.variation(using: .duration)
     }
 
     /// The number of durations more than `k` median absolute deviations from the median, or `nil`
     /// when the measurement has no spread to measure that by.
     public func outliers(threshold k: Double = 3.0) -> Cardinal? {
-        batch.outlierCount(threshold: k).map { Cardinal(UInt($0)) }
+        batch.outliers(threshold: k)
     }
 }
 

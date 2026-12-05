@@ -19,11 +19,11 @@ extension Test.Benchmark.Measurement.Deviation {
 
     /// The sample standard deviation, or `.zero` for fewer than two durations.
     public var standard: Swift.Duration {
-        batch.standardDeviation(using: .duration) ?? .zero
+        batch.deviation(.standard, using: .duration) ?? .zero
     }
 
     /// The median absolute deviation from the median, or `nil` for no durations.
     public var medianAbsolute: Swift.Duration? {
-        batch.medianAbsoluteDeviation
+        batch.deviation(.medianAbsolute)
     }
 }

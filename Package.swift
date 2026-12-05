@@ -89,7 +89,7 @@ let package = Package(
                 .product(name: "Source Standard Library Integration", package: "source"),
                 .product(name: "Sample", package: "sample"),
                 .product(name: "Numeric", package: "numeric"),
-                .product(name: "Async", package: "async"),
+                .product(name: "Async Callback", package: "async"),
                 .product(
                     name: "Sequence",
                     package: "sequence"
@@ -109,7 +109,7 @@ let package = Package(
             dependencies: [
                 .target(name: "Test"),
                 .product(name: "Byte", package: "byte"),
-                .product(name: "Async", package: "async"),
+                .product(name: "Async Callback", package: "async"),
                 .product(name: "Sequence", package: "sequence"),
                 .product(name: "Source", package: "source"),
                 .product(name: "Tagged", package: "tagged"),

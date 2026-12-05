@@ -9,7 +9,7 @@ extension Source.Location {
         line: Int = 1,
         column: Int = 1
     ) -> Self {
-        .init(fileID: fileID, filePath: filePath, line: line, column: column)
+        .init(fileID: fileID, filePath: filePath, line: Text.Line.Number(UInt(line)), column: Text.Line.Column(_unchecked: Cardinal(UInt(column))))
     }
 }
 

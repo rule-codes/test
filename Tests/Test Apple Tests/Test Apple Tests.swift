@@ -15,8 +15,8 @@
                 @Test func `source locations map without losing coordinates`() {
                     let source = Source.Location(fileID: "Module/File.swift", filePath: "/tmp/File.swift", line: 17, column: 9)
                     let apple = NeutralTest.Apple.source(source)
-                    #expect(apple.fileID == source.fileID)
-                    #expect(apple.filePath == source.filePath)
+                    #expect(apple.fileID == source.file.id)
+                    #expect(apple.filePath == source.file.path)
                     #expect(apple.line == 17)
                     #expect(apple.column == 9)
                 }

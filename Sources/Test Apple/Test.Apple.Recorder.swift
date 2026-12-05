@@ -22,7 +22,7 @@
                 line: Int = #line,
                 column: Int = #column
             ) {
-                self.init(source: Source.Location(fileID: fileID, filePath: filePath, line: line, column: column))
+                self.init(source: Source.Location.init(fileID: fileID, filePath: filePath, line: Text.Line.Number(UInt(line)), column: Text.Line.Column(_unchecked: Cardinal(UInt(column)))))
             }
         }
     }

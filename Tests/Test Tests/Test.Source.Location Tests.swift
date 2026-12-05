@@ -21,8 +21,8 @@ extension Source.Location.`Location Tests`.Unit {
             line: 42,
             column: 7
         )
-        #expect(location.fileID == "Module/File.swift")
-        #expect(location.filePath == "/path/File.swift")
+        #expect(location.file.id == "Module/File.swift")
+        #expect(location.file.path == "/path/File.swift")
         #expect(location.line == 42)
         #expect(location.column == 7)
     }
@@ -30,7 +30,7 @@ extension Source.Location.`Location Tests`.Unit {
     @Test
     func `filePath defaults to nil`() {
         let location = Source.Location(fileID: "M/F.swift", line: 1, column: 1)
-        #expect(location.filePath == nil)
+        #expect(location.file.path == nil)
     }
 
     @Test
