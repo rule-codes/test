@@ -1,10 +1,9 @@
 public import Byte
 import Sequence
-public import Witness
 
 extension Test.Snapshot {
 
-    public struct Diffing<Format>: Sendable, Witness.`Protocol` {
+    public struct Diffing<Format>: Sendable {
 
         public let serialize: @Sendable (Format) -> [Byte]
 

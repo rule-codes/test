@@ -70,10 +70,6 @@ let package = Package(
             branch: "main"
         ),
         .package(
-            url: "https://github.com/rule-codes/witness",
-            branch: "main"
-        ),
-        .package(
             url: "https://github.com/rule-codes/byte",
             branch: "main"
         ),
@@ -94,7 +90,6 @@ let package = Package(
                     name: "Sequence",
                     package: "sequence"
                 ),
-                .product(name: "Witness", package: "witness"),
                 .product(name: "Byte", package: "byte"),
                 .product(name: "Carrier", package: "carrier"),
                 .product(name: "Cardinal", package: "cardinal"),

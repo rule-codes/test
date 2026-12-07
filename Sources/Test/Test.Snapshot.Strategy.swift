@@ -1,10 +1,9 @@
 public import Async_Callback
 public import Byte
-public import Witness
 
 extension Test.Snapshot {
 
-    public struct Strategy<Value, Format>: Witness.`Protocol` where Format: Sendable {
+    public struct Strategy<Value, Format> where Format: Sendable {
 
         public var pathExtension: String?
 
