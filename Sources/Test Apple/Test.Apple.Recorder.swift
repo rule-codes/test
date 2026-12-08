@@ -45,13 +45,16 @@
             Testing.Attachment.record(self.attachment(for: attachment), sourceLocation: Test.Apple.source(source))
         }
 
-        func comment(for issue: Test.Issue) -> Testing.Comment {
+        func comment(for issue: Test.Issue) -> Testing.Comment? {
             let headline: Swift::String
             switch issue.kind {
             case .unconditional(let text): headline = text.plain
             default: headline = "\(issue.kind)"
             }
-            return Testing.Comment(rawValue: issue.context.map { "\(headline): \($0.plain)" } ?? headline)
+            guard let context = issue.context else {
+                return headline.isEmpty ? nil : Testing.Comment(rawValue: headline)
+            }
+            return Testing.Comment(rawValue: headline.isEmpty ? context.plain : "\(headline): \(context.plain)")
         }
 
         func attachment(for attachment: Test.Attachment) -> Testing.Attachment<[UInt8]> {

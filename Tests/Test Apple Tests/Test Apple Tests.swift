@@ -82,10 +82,19 @@
 
                 @Test func `an unconditional issue reads as its own text, as Swift Testing's own record does`() {
                     let recorder = NeutralTest.Apple.Recorder()
-                    #expect(recorder.comment(for: NeutralTest.Issue(kind: .unconditional("plain words"))).rawValue == "plain words")
+                    #expect(recorder.comment(for: NeutralTest.Issue(kind: .unconditional("plain words")))?.rawValue == "plain words")
                     #expect(
-                        recorder.comment(for: NeutralTest.Issue(kind: .unconditional("plain words"), context: "while testing")).rawValue
+                        recorder.comment(for: NeutralTest.Issue(kind: .unconditional("plain words"), context: "while testing"))?.rawValue
                             == "plain words: while testing"
+                    )
+                }
+
+                @Test func `an issue with no text records no comment, as Swift Testing's own record does`() {
+                    let recorder = NeutralTest.Apple.Recorder()
+                    #expect(recorder.comment(for: NeutralTest.Issue(kind: .unconditional(""))) == nil)
+                    #expect(
+                        recorder.comment(for: NeutralTest.Issue(kind: .unconditional(""), context: "while testing"))?.rawValue
+                            == "while testing"
                     )
                 }
 
