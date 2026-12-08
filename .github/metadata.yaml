@@ -1,8 +1,0 @@
-description: "Test-run, benchmark-complexity/trend, and snapshot diff/redaction vocabulary types for Swift."
-topics:
-  - molecules
-  - test
-homepage: "https://rule.codes"
-readme:
-  family: E
-class: atom
