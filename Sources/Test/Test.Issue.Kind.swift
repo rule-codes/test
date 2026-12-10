@@ -1,7 +1,7 @@
 public import Tagged
 extension Test.Issue {
 
-    public enum Kind: Sendable, Hashable {
+    @frozen public enum Kind: Sendable, Hashable {
 
         case unconditional(Test.Text)
 

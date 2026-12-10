@@ -1,4 +1,4 @@
 extension Test.Benchmark.Complexity {
 
-    public enum Candidate {}
+    @frozen public enum Candidate {}
 }

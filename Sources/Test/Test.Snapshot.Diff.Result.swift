@@ -1,6 +1,8 @@
+public import Difference
+
 extension Test.Snapshot.Diff {
 
-    public struct Result: Sendable, Hashable {
+    @frozen public struct Result: Sendable, Hashable {
 
         public let summary: String
 
@@ -18,6 +20,11 @@ extension Test.Snapshot.Diff {
             self.structuralOperations = structuralOperations
         }
     }
+}
+
+extension Test.Snapshot.Diff.Result {
+
+    public typealias Operation = Difference::Difference.Change<Swift::String, Swift::String>
 }
 
 extension Test.Snapshot.Diff.Result: CustomStringConvertible {

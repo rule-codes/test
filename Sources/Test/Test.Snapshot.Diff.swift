@@ -3,7 +3,7 @@ import Sequence
 
 extension Test.Snapshot {
 
-    public enum Diff {}
+    @frozen public enum Diff {}
 }
 
 extension Test.Snapshot.Diff {

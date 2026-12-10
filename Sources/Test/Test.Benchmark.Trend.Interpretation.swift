@@ -1,6 +1,6 @@
 extension Test.Benchmark.Trend {
 
-    public struct Interpretation: Sendable, Hashable, CustomStringConvertible {
+    @frozen public struct Interpretation: Sendable, Hashable, CustomStringConvertible {
 
         public let rawValue: Swift::String
 

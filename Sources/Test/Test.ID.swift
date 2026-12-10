@@ -1,7 +1,7 @@
 public import Source
 extension Test {
 
-    public struct ID: Sendable, Hashable {
+    @frozen public struct ID: Sendable, Hashable {
 
         public let module: String
 

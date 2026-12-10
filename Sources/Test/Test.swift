@@ -1,1 +1,1 @@
-public enum Test {}
+@frozen public enum Test {}

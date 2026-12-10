@@ -9,7 +9,7 @@
     internal import func Testing.withKnownIssue
 
     extension Test.Apple {
-        public struct Recorder: Sendable {
+        @frozen public struct Recorder: Sendable {
             public let source: Source.Location
 
             public init(source: Source.Location) {

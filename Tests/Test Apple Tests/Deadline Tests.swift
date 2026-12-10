@@ -5,8 +5,6 @@
 
     @testable import Test_Apple
 
-    /// Blocks the thread for twenty seconds, which no cancellation shortens. It is not for ever, so that
-    /// a deadline that fails to stop the process fails its test instead of hanging the run.
     func stall() {
         _ = DispatchSemaphore(value: 0).wait(timeout: .now() + .seconds(20))
     }

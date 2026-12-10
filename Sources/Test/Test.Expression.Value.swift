@@ -1,6 +1,6 @@
 extension Test.Expression {
 
-    public struct Value: Sendable, Hashable {
+    @frozen public struct Value: Sendable, Hashable {
 
         public let label: String?
 

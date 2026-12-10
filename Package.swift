@@ -74,6 +74,7 @@ let package = Package(
             branch: "main"
         ),
         .package(url: "https://github.com/rule-codes/carrier", branch: "main"),
+        .package(url: "https://github.com/rule-codes/difference", branch: "main"),
         .package(url: "https://github.com/rule-codes/text", branch: "main", traits: ["Byte"]),
     ],
     targets: [
@@ -93,6 +94,7 @@ let package = Package(
                 .product(name: "Byte", package: "byte"),
                 .product(name: "Carrier", package: "carrier"),
                 .product(name: "Cardinal", package: "cardinal"),
+                .product(name: "Difference", package: "difference"),
             ]
         ),
         .target(

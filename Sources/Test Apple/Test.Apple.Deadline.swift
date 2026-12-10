@@ -4,15 +4,7 @@
     public import Testing
 
     extension Test::Test.Apple {
-        /// A time limit that ends the process.
-        ///
-        /// Swift Testing's own `.timeLimit` cancels the test's task, and a cancellation ends only what looks
-        /// for it. A blocked thread, or a wait on a call that never comes back, goes on, and the run hangs
-        /// without naming a test. A deadline is kept on a queue of its own: when it runs out it stops the
-        /// process with a message that names the suite or test, so the run fails and the runner reports
-        /// which tests had started.
-        public struct Deadline: Testing.SuiteTrait, Testing.TestTrait, Sendable {
-            /// The time the suite or test may take.
+        @frozen public struct Deadline: Testing.SuiteTrait, Testing.TestTrait, Sendable {
             public let limit: Swift.Duration
 
             public init(limit: Swift.Duration) {
@@ -22,8 +14,6 @@
     }
 
     extension Test::Test.Apple.Deadline {
-        /// Runs `body`, and stops the process if it has not ended within `limit`. `name` is what the
-        /// message calls the work that ran out of time.
         @concurrent
         static func limited<Failure: Swift.Error>(
             _ name: Swift.String,
@@ -57,9 +47,6 @@
     }
 
     extension Testing.Trait where Self == Test::Test.Apple.Deadline {
-        /// Stops the process when the suite or test has not ended within `limit`.
-        ///
-        /// On a suite the limit is for the whole suite, once. On a test it is for each of its cases.
         public static func deadline(_ limit: Swift.Duration) -> Self {
             Test::Test.Apple.Deadline(limit: limit)
         }

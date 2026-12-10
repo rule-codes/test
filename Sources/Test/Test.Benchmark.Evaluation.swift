@@ -1,7 +1,7 @@
 public import Sample
 extension Test.Benchmark {
 
-    public struct Evaluation: Sendable, Hashable {
+    @frozen public struct Evaluation: Sendable, Hashable {
 
         public var threshold: Swift.Duration?
 

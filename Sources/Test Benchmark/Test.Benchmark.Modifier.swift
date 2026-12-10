@@ -7,7 +7,7 @@
     #endif
 
     extension Test.Benchmark {
-        public struct Modifier<WorkloadState: Sendable, WorkloadFailure: Swift.Error, ProbeState: Sendable, Observation: Sendable, ProbeFailure: Swift.Error>: Sendable {
+        @frozen public struct Modifier<WorkloadState: Sendable, WorkloadFailure: Swift.Error, ProbeState: Sendable, Observation: Sendable, ProbeFailure: Swift.Error>: Sendable {
             public let plan: Benchmark::Benchmark.Plan
             public let workload: Benchmark::Benchmark.Workload<WorkloadState, WorkloadFailure>
             public let probe: Benchmark::Benchmark.Probe<ProbeState, Observation, ProbeFailure>

@@ -1,6 +1,6 @@
 extension Test.Issue {
 
-    public enum Severity: Sendable, Hashable, Comparable {
+    @frozen public enum Severity: Sendable, Hashable, Comparable {
 
         case warning
 

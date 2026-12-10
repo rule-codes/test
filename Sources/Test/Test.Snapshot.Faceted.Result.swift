@@ -1,6 +1,6 @@
 extension Test.Snapshot.Faceted {
 
-    public struct Result: Sendable {
+    @frozen public struct Result: Sendable {
 
         public let primary: Test.Snapshot.Result
 

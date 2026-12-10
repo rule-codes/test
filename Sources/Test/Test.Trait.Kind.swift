@@ -1,6 +1,6 @@
 extension Test.Trait {
 
-    public enum Kind: Sendable, Hashable {
+    @frozen public enum Kind: Sendable, Hashable {
 
         case timeLimit(Duration)
 

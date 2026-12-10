@@ -2,7 +2,7 @@ import Sample
 
 extension Test.Benchmark {
 
-    public struct Trend: Sendable {
+    @frozen public struct Trend: Sendable {
 
         public let z: Double
 
@@ -17,7 +17,6 @@ extension Test.Benchmark {
 
 extension Test.Benchmark.Trend {
 
-    /// The Mann-Kendall test for a monotonic trend in `durations`, in the order given.
     public init(mannKendall durations: [Swift.Duration]) {
         let n = durations.count
         guard n >= 3 else {

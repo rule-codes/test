@@ -3,7 +3,7 @@ public import Byte
 
 extension Test.Snapshot {
 
-    public struct Strategy<Value, Format> where Format: Sendable {
+    @frozen public struct Strategy<Value, Format> where Format: Sendable {
 
         public var pathExtension: String?
 

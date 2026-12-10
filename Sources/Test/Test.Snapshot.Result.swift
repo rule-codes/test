@@ -1,6 +1,6 @@
 extension Test.Snapshot {
 
-    public enum Result: Sendable {
+    @frozen public enum Result: Sendable {
 
         case matched
 

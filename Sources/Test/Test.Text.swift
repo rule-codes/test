@@ -1,6 +1,6 @@
 extension Test {
 
-    public struct Text: Sendable, Hashable {
+    @frozen public struct Text: Sendable, Hashable {
 
         public let segments: [Segment]
 

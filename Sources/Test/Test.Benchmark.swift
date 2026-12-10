@@ -1,7 +1,7 @@
 public import Sample
 extension Test {
 
-    public enum Benchmark {}
+    @frozen public enum Benchmark {}
 }
 
 extension Test.Benchmark {

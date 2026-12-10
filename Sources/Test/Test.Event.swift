@@ -1,7 +1,7 @@
 public import Tagged
 extension Test {
 
-    public struct Event: Sendable {
+    @frozen public struct Event: Sendable {
 
         public let id: Test.ID?
 

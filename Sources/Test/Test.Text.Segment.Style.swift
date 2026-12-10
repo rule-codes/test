@@ -1,6 +1,6 @@
 extension Test.Text.Segment {
 
-    public enum Style: String, Sendable, Hashable, CaseIterable {
+    @frozen public enum Style: String, Sendable, Hashable, CaseIterable {
 
         case plain
 

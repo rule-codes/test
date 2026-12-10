@@ -2,7 +2,7 @@ public import Cardinal
 
 extension Test.Benchmark {
 
-    public struct Iteration: Sendable, Hashable {
+    @frozen public struct Iteration: Sendable, Hashable {
 
         public var count: Int
 

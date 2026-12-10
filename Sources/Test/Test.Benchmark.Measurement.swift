@@ -3,7 +3,7 @@ public import Sample
 
 extension Test.Benchmark {
 
-    public struct Measurement: Sendable {
+    @frozen public struct Measurement: Sendable {
 
         public let durations: [Swift.Duration]
 
@@ -70,8 +70,6 @@ extension Test.Benchmark.Measurement {
         batch.variation(using: .duration)
     }
 
-    /// The number of durations more than `k` median absolute deviations from the median, or `nil`
-    /// when the measurement has no spread to measure that by.
     public func outliers(threshold k: Double = 3.0) -> Cardinal? {
         batch.outliers(threshold: k)
     }

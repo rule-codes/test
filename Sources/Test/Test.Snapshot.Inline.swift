@@ -1,4 +1,4 @@
 extension Test.Snapshot {
 
-    public enum Inline {}
+    @frozen public enum Inline {}
 }

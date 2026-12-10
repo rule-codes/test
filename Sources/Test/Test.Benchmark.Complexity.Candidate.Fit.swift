@@ -2,7 +2,7 @@ public import Sample
 
 extension Test.Benchmark.Complexity.Candidate {
 
-    public struct Fit: Sendable, Hashable {
+    @frozen public struct Fit: Sendable, Hashable {
 
         public let complexity: Test.Benchmark.Complexity.Class
 

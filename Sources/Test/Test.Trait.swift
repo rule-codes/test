@@ -5,7 +5,7 @@ import Source_Standard_Library_Integration
 
 extension Test {
 
-    public struct Trait: Sendable, Hashable {
+    @frozen public struct Trait: Sendable, Hashable {
 
         public let kind: Kind
 

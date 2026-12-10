@@ -3,7 +3,7 @@ public import Carrier
 
 extension Test {
 
-    public struct Attachment: Sendable {
+    @frozen public struct Attachment: Sendable {
 
         public let name: Swift::String
 

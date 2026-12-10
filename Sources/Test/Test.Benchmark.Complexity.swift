@@ -3,7 +3,7 @@ import Sample
 
 extension Test.Benchmark {
 
-    public enum Complexity {}
+    @frozen public enum Complexity {}
 }
 
 extension Test.Benchmark.Complexity {
@@ -115,11 +115,6 @@ extension Test.Benchmark.Complexity {
         )
     }
 
-    /// The least-squares fit of `y` on `x`, for at least two points.
-    ///
-    /// When every `x` is equal, as for the constant class, `y` does not
-    /// depend on `x`, and the best fit is the horizontal line through the
-    /// mean of `y`, which explains none of its variance.
     private static func fit(x: [Double], y: [Double]) -> Sample.Regression.Fit {
         do {
             return try Sample.Regression.linear(Array(zip(x, y).map { (x: $0, y: $1) }))

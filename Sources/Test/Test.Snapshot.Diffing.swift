@@ -3,7 +3,7 @@ import Sequence
 
 extension Test.Snapshot {
 
-    public struct Diffing<Format>: Sendable {
+    @frozen public struct Diffing<Format>: Sendable {
 
         public let serialize: @Sendable (Format) -> [Byte]
 

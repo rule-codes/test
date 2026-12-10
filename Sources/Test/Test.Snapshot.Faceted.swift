@@ -1,6 +1,6 @@
 extension Test.Snapshot {
 
-    public struct Faceted<Value> {
+    @frozen public struct Faceted<Value> {
 
         public let primary: Strategy<Value, Swift::String>
 

@@ -5,7 +5,7 @@
     public import Test
 
     extension Test.Benchmark {
-        public struct Association: Sendable, Hashable {
+        @frozen public struct Association: Sendable, Hashable {
             public let name: Swift.String
             public let source: Source.Location
 
