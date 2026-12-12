@@ -13,6 +13,10 @@ extension Test.Snapshot.Diff {
         _ new: [String],
         contextLines: Cardinal = 3
     ) -> Test.Text {
+        guard old != new else {
+            return Test.Text()
+        }
+
         let changes = Sequence.Difference.diff(old, new)
         let (removed, inserted) = changes.counts()
 
