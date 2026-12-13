@@ -75,14 +75,6 @@ extension Test.Benchmark.Measurement {
     }
 }
 
-extension Test.Benchmark.Measurement {
-
-    @available(*, deprecated, message: "use outliers(threshold:), which counts in Cardinal")
-    public func outlierCount(threshold k: Double = 3.0) -> Int? {
-        batch.outlierCount(threshold: k)
-    }
-}
-
 #if !hasFeature(Embedded)
     extension Test.Benchmark.Measurement: Codable {
         private enum CodingKeys: Swift::String, CodingKey {
