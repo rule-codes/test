@@ -17,10 +17,9 @@ extension Test::Test.Event.`Event Tests`.Unit {
     func `init with kind only`() {
         let event = SUT.Event(kind: .run.started)
         #expect(event.id == nil)
-        #expect(event.caseID == nil)
         #expect(event.elapsed == nil)
         #expect(event.result == nil)
-        #expect(event.testCase == nil)
+        #expect(event.`case` == nil)
         #expect(event.reason == nil)
         #expect(event.expectation == nil)
         #expect(event.issue == nil)
@@ -31,12 +30,12 @@ extension Test::Test.Event.`Event Tests`.Unit {
         let testID = SUT.ID.stub("myTest")
         let event = SUT.Event(
             id: testID,
-            caseID: 5,
             kind: .test.started,
-            elapsed: .seconds(1)
+            elapsed: .seconds(1),
+            case: SUT.Case(id: 5, arguments: "(x: 5)")
         )
         #expect(event.id == testID)
-        #expect(event.caseID == 5)
+        #expect(event.`case`?.id == 5)
         #expect(event.elapsed == .seconds(1))
     }
 
@@ -68,10 +67,10 @@ extension Test::Test.Event.`Event Tests`.Unit {
     @Test
     func `caseStarted and caseEnded kinds`() {
         let testCase = SUT.Case(id: 1, arguments: "(x: 1)")
-        let start = SUT.Event(kind: .case.started, testCase: testCase)
-        let end = SUT.Event(kind: .case.ended, testCase: testCase)
-        #expect(start.testCase?.arguments == "(x: 1)")
-        #expect(end.testCase?.arguments == "(x: 1)")
+        let start = SUT.Event(kind: .case.started, case: testCase)
+        let end = SUT.Event(kind: .case.ended, case: testCase)
+        #expect(start.`case`?.arguments == "(x: 1)")
+        #expect(end.`case`?.arguments == "(x: 1)")
     }
 
     @Test
@@ -131,7 +130,7 @@ extension Test::Test.Event.`Event Tests`.`Edge Case` {
         let data = try JSONEncoder().encode(original)
         let decoded = try JSONDecoder().decode(SUT.Event.self, from: data)
         #expect(decoded.id == original.id)
-        #expect(decoded.caseID == original.caseID)
+        #expect(decoded.`case` == original.`case`)
         #expect(decoded.elapsed == original.elapsed)
         #expect(decoded.kind == original.kind)
     }
@@ -140,15 +139,15 @@ extension Test::Test.Event.`Event Tests`.`Edge Case` {
     func `codable round-trip for event with test ID`() throws {
         let original = SUT.Event(
             id: .stub("t"),
-            caseID: 3,
             kind: .test.ended,
             elapsed: .milliseconds(500),
-            result: .failed
+            result: .failed,
+            case: SUT.Case(id: 3, arguments: "(x: 3)")
         )
         let data = try JSONEncoder().encode(original)
         let decoded = try JSONDecoder().decode(SUT.Event.self, from: data)
         #expect(decoded.id == original.id)
-        #expect(decoded.caseID == original.caseID)
+        #expect(decoded.`case` == original.`case`)
         #expect(decoded.elapsed == original.elapsed)
         #expect(decoded.kind == .test.ended)
         #expect(decoded.result == SUT.Event.Result.failed)
@@ -166,11 +165,11 @@ extension Test::Test.Event.`Event Tests`.`Edge Case` {
     @Test
     func `codable round-trip for caseStarted kind`() throws {
         let testCase = SUT.Case(id: 1, arguments: "(x: 1)")
-        let original = SUT.Event(kind: .case.started, testCase: testCase)
+        let original = SUT.Event(kind: .case.started, case: testCase)
         let data = try JSONEncoder().encode(original)
         let decoded = try JSONDecoder().decode(SUT.Event.self, from: data)
         #expect(decoded.kind == .case.started)
-        #expect(decoded.testCase?.arguments == "(x: 1)")
+        #expect(decoded.`case`?.arguments == "(x: 1)")
     }
 
     @Test

@@ -43,24 +43,6 @@ extension Test.Expression.Value: CustomStringConvertible {
     }
 }
 
-extension Test.Expression.Value {
-
-    @available(*, deprecated, renamed: "string")
-    public var stringValue: String {
-        string
-    }
-
-    @available(*, deprecated, renamed: "init(label:string:typeDescription:isNil:)")
-    public init(
-        label: String? = nil,
-        stringValue: String,
-        typeDescription: String,
-        isNil: Bool = false
-    ) {
-        self.init(label: label, string: stringValue, typeDescription: typeDescription, isNil: isNil)
-    }
-}
-
 #if !hasFeature(Embedded)
     extension Test.Expression.Value: Codable {
 

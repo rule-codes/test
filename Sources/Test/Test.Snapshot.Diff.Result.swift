@@ -37,23 +37,6 @@ extension Test.Snapshot.Diff.Result: CustomStringConvertible {
     }
 }
 
-extension Test.Snapshot.Diff.Result {
-
-    @available(*, deprecated, renamed: "unified")
-    public var unifiedDiff: Test.Text? {
-        unified
-    }
-
-    @available(*, deprecated, renamed: "init(summary:unified:structuralOperations:)")
-    public init(
-        summary: String,
-        unifiedDiff: Test.Text?,
-        structuralOperations: [Operation]? = nil
-    ) {
-        self.init(summary: summary, unified: unifiedDiff, structuralOperations: structuralOperations)
-    }
-}
-
 #if !hasFeature(Embedded)
     extension Test.Snapshot.Diff.Result: Codable {
 

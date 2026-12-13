@@ -5,15 +5,13 @@ extension Test {
 
         public let id: Test.ID?
 
-        public let caseID: Test.Case.ID?
-
         public let kind: Kind
 
         public let elapsed: Duration?
 
         public let result: Result?
 
-        public let testCase: Test.Case?
+        public let `case`: Test.Case?
 
         public let reason: Test.Text?
 
@@ -25,22 +23,20 @@ extension Test {
 
         public init(
             id: Test.ID? = nil,
-            caseID: Test.Case.ID? = nil,
             kind: Kind,
             elapsed: Duration? = nil,
             result: Result? = nil,
-            testCase: Test.Case? = nil,
+            case: Test.Case? = nil,
             reason: Test.Text? = nil,
             expectation: Test.Expectation? = nil,
             issue: Test.Issue? = nil,
             payload: Swift::String? = nil
         ) {
             self.id = id
-            self.caseID = caseID
             self.kind = kind
             self.elapsed = elapsed
             self.result = result
-            self.testCase = testCase
+            self.`case` = `case`
             self.reason = reason
             self.expectation = expectation
             self.issue = issue
@@ -63,8 +59,8 @@ extension Test.Event: CustomStringConvertible {
             parts.append(id.description)
         }
 
-        if let caseID {
-            parts.append("case:\(caseID.underlying)")
+        if let `case` {
+            parts.append("case:\(`case`.id.underlying)")
         }
 
         parts.append(kind.description)
@@ -72,8 +68,8 @@ extension Test.Event: CustomStringConvertible {
         if let result {
             parts.append("\(result)")
         }
-        if let testCase {
-            parts.append(testCase.arguments)
+        if let `case` {
+            parts.append(`case`.arguments)
         }
         if let reason {
             parts.append(reason.plain)

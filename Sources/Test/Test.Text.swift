@@ -20,11 +20,6 @@ extension Test.Text {
         segments.map { $0.content }.joined()
     }
 
-    @available(*, deprecated, renamed: "plain")
-    public var plainText: String {
-        plain
-    }
-
     public var isEmpty: Bool {
         segments.allSatisfy { $0.content.isEmpty }
     }
@@ -40,8 +35,7 @@ extension Test.Text: ExpressibleByStringLiteral {
 extension Test.Text: ExpressibleByStringInterpolation {
 
     public init(stringInterpolation: DefaultStringInterpolation) {
-
-        self.init(String(stringInterpolation: stringInterpolation))
+        self.init(stringInterpolation.description)
     }
 }
 

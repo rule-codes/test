@@ -93,19 +93,6 @@ extension Test.Snapshot.Strategy {
     public var isSynchronous: Bool {
         synchronous != nil
     }
-
-    @available(*, deprecated, renamed: "synchronous")
-    public var syncSnapshot: ((Value) -> Format)? {
-        get { synchronous }
-        set { synchronous = newValue }
-    }
-
-    @available(*, deprecated, renamed: "pullback(asynchronous:)")
-    public func asyncPullback<NewValue>(
-        _ transform: @escaping (_ otherValue: NewValue) -> Async.Callback<Value>
-    ) -> Test.Snapshot.Strategy<NewValue, Format> {
-        pullback(asynchronous: transform)
-    }
 }
 
 extension Test.Snapshot {
@@ -190,13 +177,6 @@ extension Test.Snapshot.Strategy where Format == String {
         -> Test.Snapshot.Strategy<V, String>
     {
         Test.Snapshot.Strategy<String, String>.lines.pullback { $0.description }
-    }
-
-    @available(*, deprecated, renamed: "description()")
-    public static func customDescription<V: CustomStringConvertible>()
-        -> Test.Snapshot.Strategy<V, String>
-    {
-        description()
     }
 
     public static func debugDescription<V: CustomDebugStringConvertible>()

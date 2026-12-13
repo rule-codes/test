@@ -77,16 +77,6 @@ extension Test.Benchmark.Measurement {
 
 extension Test.Benchmark.Measurement {
 
-    @available(*, deprecated, renamed: "deviation.standard")
-    public var standardDeviation: Swift.Duration {
-        deviation.standard
-    }
-
-    @available(*, deprecated, renamed: "deviation.medianAbsolute")
-    public var medianAbsoluteDeviation: Swift.Duration? {
-        deviation.medianAbsolute
-    }
-
     @available(*, deprecated, message: "use outliers(threshold:), which counts in Cardinal")
     public func outlierCount(threshold k: Double = 3.0) -> Int? {
         batch.outlierCount(threshold: k)

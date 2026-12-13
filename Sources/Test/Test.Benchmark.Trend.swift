@@ -57,9 +57,4 @@ extension Test.Benchmark.Trend {
 
         self.init(z: z, interpretation: interpretation)
     }
-
-    @available(*, deprecated, message: "rewrite: init(mannKendall: $0)")
-    public static func mannKendall(_ durations: [Swift.Duration]) -> Self {
-        Self(mannKendall: durations)
-    }
 }

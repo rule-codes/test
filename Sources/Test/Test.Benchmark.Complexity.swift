@@ -83,8 +83,7 @@ extension Test.Benchmark.Complexity {
         candidates.sort { $0.regression.rSquared > $1.regression.rSquared }
 
         var growthRatios: [Double] = []
-        (1..<valid.count).forEach { i in
-            guard valid[i - 1].seconds > 0 else { return }
+        for i in 1..<valid.count where valid[i - 1].seconds > 0 {
             growthRatios.append(valid[i].seconds / valid[i - 1].seconds)
         }
 

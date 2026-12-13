@@ -23,28 +23,6 @@ extension Test.Snapshot {
     }
 }
 
-extension Test.Snapshot.Diffing {
-
-    @available(*, deprecated, renamed: "serialize")
-    public var toBytes: @Sendable (Format) -> [Byte] {
-        serialize
-    }
-
-    @available(*, deprecated, renamed: "parse")
-    public var fromBytes: @Sendable ([Byte]) -> Format? {
-        parse
-    }
-
-    @available(*, deprecated, renamed: "init(serialize:parse:diff:)")
-    public init(
-        toBytes: @escaping @Sendable (Format) -> [Byte],
-        fromBytes: @escaping @Sendable ([Byte]) -> Format?,
-        diff: @escaping @Sendable (Format, Format) -> Test.Snapshot.Diff.Result?
-    ) {
-        self.init(serialize: toBytes, parse: fromBytes, diff: diff)
-    }
-}
-
 extension Test.Snapshot.Diffing where Format == [Byte] {
 
     public static var data: Self {

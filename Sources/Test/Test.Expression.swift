@@ -39,33 +39,6 @@ extension Test.Expression: CustomStringConvertible {
     }
 }
 
-extension Test.Expression {
-
-    @available(*, deprecated, renamed: "code")
-    public var sourceCode: String {
-        code
-    }
-
-    @available(*, deprecated, renamed: "init(id:code:sourceLocation:values:)")
-    public init(
-        id: ID,
-        sourceCode: String,
-        sourceLocation: Source.Location,
-        values: [Value]
-    ) {
-        self.init(id: id, code: sourceCode, sourceLocation: sourceLocation, values: values)
-    }
-
-    @available(*, deprecated, renamed: "init(id:code:sourceLocation:)")
-    public init(
-        id: ID,
-        sourceCode: String,
-        sourceLocation: Source.Location
-    ) {
-        self.init(id: id, code: sourceCode, sourceLocation: sourceLocation)
-    }
-}
-
 #if !hasFeature(Embedded)
     extension Test.Expression: Codable {
 

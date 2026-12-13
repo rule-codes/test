@@ -81,11 +81,6 @@ extension Test.Trait {
 
 extension Test.Trait {
 
-    @available(*, deprecated, renamed: "time(limit:)")
-    public static func timeLimit(_ duration: Swift.Duration) -> Self {
-        time(limit: duration)
-    }
-
     @_disfavoredOverload
     @available(
         *,
