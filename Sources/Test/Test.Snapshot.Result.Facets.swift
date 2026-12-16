@@ -1,6 +1,6 @@
-extension Test.Snapshot.Faceted {
+extension Test.Snapshot.Result {
 
-    @frozen public struct Result: Sendable {
+    @frozen public struct Facets: Sendable {
 
         public let primary: Test.Snapshot.Result
 
@@ -16,7 +16,7 @@ extension Test.Snapshot.Faceted {
     }
 }
 
-extension Test.Snapshot.Faceted.Result {
+extension Test.Snapshot.Result.Facets {
 
     public var isPassing: Bool {
         primary.isPassing && facets.allSatisfy { $0.result.isPassing }

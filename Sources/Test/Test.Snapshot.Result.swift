@@ -1,3 +1,5 @@
+public import Snapshot
+
 extension Test.Snapshot {
 
     @frozen public enum Result: Sendable {
@@ -6,7 +8,7 @@ extension Test.Snapshot {
 
         case recorded(path: String)
 
-        case failed(diff: Diff.Result, referencePath: String)
+        case failed(difference: Snapshot::Snapshot.Difference, referencePath: String)
 
         case missingReference(path: String)
 
@@ -47,8 +49,8 @@ extension Test.Snapshot.Result: CustomStringConvertible {
         case .recorded(let path):
             return "Snapshot recorded at: \(path)"
 
-        case .failed(let diff, let referencePath):
-            return "Snapshot mismatch (reference: \(referencePath)): \(diff.summary)"
+        case .failed(let difference, let referencePath):
+            return "Snapshot mismatch (reference: \(referencePath)): \(difference.summary)"
 
         case .missingReference(let path):
             return "Missing reference snapshot at: \(path)"

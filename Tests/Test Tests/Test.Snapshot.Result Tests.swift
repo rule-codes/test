@@ -1,3 +1,4 @@
+import Snapshot
 import Test
 import Testing
 
@@ -27,8 +28,8 @@ extension Test::Test.Snapshot.Result.`Result Tests`.Unit {
 
     @Test
     func `failed is failing`() {
-        let diff = SUT.Snapshot.Diff.Result(summary: "1 line differs")
-        let result = SUT.Snapshot.Result.failed(diff: diff, referencePath: "/ref.txt")
+        let diff = Snapshot::Snapshot.Difference(summary: "1 line differs")
+        let result = SUT.Snapshot.Result.failed(difference: diff, referencePath: "/ref.txt")
         #expect(result.isFailing)
         #expect(!result.isPassing)
     }
@@ -54,7 +55,7 @@ extension Test::Test.Snapshot.Result.`Result Tests`.`Edge Case` {
         let cases: [SUT.Snapshot.Result] = [
             .matched,
             .recorded(path: "/p"),
-            .failed(diff: .init(summary: "diff"), referencePath: "/r"),
+            .failed(difference: .init(summary: "diff"), referencePath: "/r"),
             .missingReference(path: "/m"),
             .recordedInline(sourceFile: "/t.swift"),
         ]

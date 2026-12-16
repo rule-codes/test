@@ -24,12 +24,5 @@
                 Benchmark.consume(Test.Text(stringLiteral: "a"))
             }
         }
-
-        @Test
-        func `Strategy.dump keeps its snapshot closures`() {
-            Self.record("Test.Snapshot.Strategy.dump", expected: 2) {
-                Benchmark.consume(Test.Snapshot.Strategy<Int, String>.dump)
-            }
-        }
     }
 #endif
