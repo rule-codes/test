@@ -258,3 +258,16 @@ extension Test::Test.Event.`Event Tests`.`Edge Case` {
         #expect(SUT.Event.Kind.case.ended == "caseEnded")
     }
 }
+
+extension Test::Test.Event.`Event Tests`.Unit {
+    @Test
+    func `identifier is a lowercase version 4 uuid and parent is kept`() {
+        let parent = SUT.Event(kind: .run.started)
+        let child = SUT.Event(identifier: .init(high: 0x0123_4567_89AB_4DEF, low: 0x8123_4567_89AB_CDEF), parent: parent.identifier, kind: .test.started)
+        #expect(child.identifier.description == "01234567-89ab-4def-8123-456789abcdef")
+        #expect(child.parent == parent.identifier)
+        #expect(parent.parent == nil)
+        #expect(parent.identifier != child.identifier)
+        #expect(parent.identifier.description.count == 36)
+    }
+}

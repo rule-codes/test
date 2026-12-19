@@ -5,6 +5,10 @@ extension Test {
 
         public let id: Test.ID?
 
+        public let identifier: Identifier
+
+        public let parent: Identifier?
+
         public let kind: Kind
 
         public let elapsed: Duration?
@@ -23,6 +27,8 @@ extension Test {
 
         public init(
             id: Test.ID? = nil,
+            identifier: Identifier = .random(),
+            parent: Identifier? = nil,
             kind: Kind,
             elapsed: Duration? = nil,
             result: Result? = nil,
@@ -33,6 +39,8 @@ extension Test {
             payload: Swift::String? = nil
         ) {
             self.id = id
+            self.identifier = identifier
+            self.parent = parent
             self.kind = kind
             self.elapsed = elapsed
             self.result = result
