@@ -1,4 +1,5 @@
 import Byte
+import IETF_RFC_6838
 import Test
 import Testing
 
@@ -18,13 +19,13 @@ extension Test::Test.Attachment.`Attachment Tests`.Unit {
         #expect(attachment.bytes == ([0x48, 0x49] as [UInt8]).map(Byte.init(bitPattern:)))
     }
 
-    @Test func `init from bytes stores content type`() {
+    @Test func `init from bytes stores content type`() throws {
         let attachment = SUT.Attachment(
             name: "img.png",
             bytes: ([0x89, 0x50] as [UInt8]).map(Byte.init(bitPattern:)),
-            contentType: "image/png"
+            contentType: try IETF.RFC.`6838`.MediaType("image/png")
         )
-        #expect(attachment.contentType == "image/png")
+        #expect(attachment.contentType?.description == "image/png")
     }
 
     @Test func `init from bytes defaults content type to nil`() {
@@ -39,7 +40,7 @@ extension Test::Test.Attachment.`Attachment Tests`.Unit {
 
     @Test func `init from string sets text content type`() {
         let attachment = SUT.Attachment(name: "msg.txt", string: "hello")
-        #expect(attachment.contentType == "text/plain")
+        #expect(attachment.contentType?.description == "text/plain")
     }
 
     @Test func `collector starts empty`() {

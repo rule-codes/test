@@ -77,6 +77,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/difference", branch: "main"),
         .package(url: "https://github.com/rule-codes/snapshot", branch: "main"),
         .package(url: "https://github.com/rule-codes/text", branch: "main", traits: ["Byte"]),
+        .package(url: "https://github.com/rule-codes/ietf-rfc-6838", branch: "main"),
     ],
     targets: [
         .target(
@@ -97,6 +98,7 @@ let package = Package(
                 .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "Difference", package: "difference"),
                 .product(name: "Snapshot", package: "snapshot"),
+                .product(name: "IETF RFC 6838", package: "ietf-rfc-6838"),
             ]
         ),
         .target(
@@ -115,6 +117,7 @@ let package = Package(
                 .product(name: "Text", package: "text"),
                 .product(name: "Sample", package: "sample"),
                 .product(name: "Snapshot", package: "snapshot"),
+                .product(name: "IETF RFC 6838", package: "ietf-rfc-6838"),
             ]
         ),
         .testTarget(
@@ -128,18 +131,18 @@ let package = Package(
             name: "Test Benchmark",
             dependencies: [
                 .target(name: "Test"),
-                .product(name: "Benchmark", package: "benchmark"),
-                .product(name: "Source", package: "source"),
+                .product(name: "Benchmark", package: "benchmark", condition: .when(traits: ["Benchmark"])),
+                .product(name: "Source", package: "source", condition: .when(traits: ["Benchmark"])),
             ]
         ),
         .target(
             name: "Test Apple",
             dependencies: [
                 .target(name: "Test"),
-                .product(name: "Source", package: "source"),
-                .product(name: "Text", package: "text"),
-                .product(name: "Tagged", package: "tagged"),
-                .product(name: "Byte", package: "byte"),
+                .product(name: "Source", package: "source", condition: .when(traits: ["Text"])),
+                .product(name: "Text", package: "text", condition: .when(traits: ["Text"])),
+                .product(name: "Tagged", package: "tagged", condition: .when(traits: ["Text"])),
+                .product(name: "Byte", package: "byte", condition: .when(traits: ["Text"])),
             ]
         ),
         .testTarget(
