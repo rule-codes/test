@@ -18,9 +18,7 @@
                 fileID: source.file.id,
                 filePath: source.file.path ?? source.file.id,
                 line: Int(source.line.underlying),
-                // swift-linter:disable:next raw value access
-                // REASON: Apple Testing.SourceLocation requires Int coordinates; this is the external typed-conversion boundary.
-                column: Int(source.column.underlying.rawValue)
+                column: Int(source.column.underlying)
             )
         }
     }

@@ -3,8 +3,7 @@ import Synchronization
 extension Test.Attachment {
 
     public final class Collector: Sendable {
-        // swift-linter:disable:next lock without reason
-        // REASON: synchronous test code records attachments from any thread, so an actor cannot hold them; a Mutex owns the list.
+        // SAFETY: synchronous test code records attachments from any thread, so an actor cannot hold them; a Mutex owns the list.
         private let _storage = Mutex<[Test.Attachment]>([])
 
         public init() {}
