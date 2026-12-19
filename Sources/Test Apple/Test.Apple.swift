@@ -18,7 +18,7 @@
                 fileID: source.file.id,
                 filePath: source.file.path ?? source.file.id,
                 line: Int(source.line.underlying),
-                column: Int(source.column.underlying)
+                column: Int(clamping: source.column)
             )
         }
     }
