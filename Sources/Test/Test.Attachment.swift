@@ -25,7 +25,11 @@ extension Test {
         public init(name: Swift::String, string: Swift::String) {
             self.name = name
             self.bytes = string.utf8.map(Byte.init(bitPattern:))
-            self.contentType = try? IETF.RFC.`6838`.MediaType("text/plain")
+            do {
+                self.contentType = try IETF.RFC.`6838`.MediaType("text/plain")
+            } catch {
+                self.contentType = nil
+            }
         }
     }
 }
