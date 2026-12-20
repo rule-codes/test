@@ -2,7 +2,7 @@ import Numeric
 
 extension Test.Benchmark.Complexity {
 
-    @frozen public enum Class: Swift::String, Sendable, Hashable, CaseIterable, Comparable {
+    @frozen public enum Class: Swift::String, Sendable, Hashable, CaseIterable, Comparable, CustomStringConvertible {
 
         case constant
 
@@ -23,6 +23,8 @@ extension Test.Benchmark.Complexity {
 }
 
 extension Test.Benchmark.Complexity.Class {
+
+    public var description: Swift::String { rawValue }
 
     public func transform(_ n: Double) -> Double {
         switch self {

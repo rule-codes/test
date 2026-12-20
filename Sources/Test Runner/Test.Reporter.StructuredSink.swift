@@ -1,0 +1,156 @@
+#if Runner
+    import JSON
+    public import Path
+    import Test
+
+    extension Test.Reporter {
+        public static func structured(to path: Path::Path) -> Test.Reporter {
+            Test.Reporter {
+                Sink(StructuredSink(path: path))
+            }
+        }
+    }
+
+    extension Test.Reporter {
+        private actor StructuredSink: Sink.Implementation {
+            private var destination: Destination
+
+            init(path: Path::Path) {
+                self.destination = Destination(path: path)
+            }
+
+            func send(_ event: Test.Event) async {
+                guard let record = Self.record(for: event) else { return }
+                destination.write(record.serialize() + "\n")
+            }
+
+            func finish() async {}
+
+            private static func record(for event: Test.Event) -> JSON? {
+                switch event.kind {
+                case .run.started:
+                    return envelope(event, "runStarted")
+
+                case .test.started:
+                    return envelope(
+                        event,
+                        "testStarted",
+                        payload: .object(
+                            testFields(event)
+                        )
+                    )
+
+                case .test.ended:
+                    var fields = testFields(event)
+                    if let result = event.result {
+                        fields.append(("result", .string("\(result)")))
+                    }
+                    if let elapsed = event.elapsed {
+                        fields.append(("elapsed_seconds", .number(elapsed.in.seconds)))
+                    }
+                    return envelope(event, "testEnded", payload: .object(fields))
+
+                case .test.skipped:
+                    var fields = testFields(event)
+                    if let reason = event.reason {
+                        fields.append(("reason", .string(reason.plain)))
+                    }
+                    return envelope(event, "testSkipped", payload: .object(fields))
+
+                case .expectationChecked:
+                    guard let expectation = event.expectation, expectation.isFailing else {
+                        return nil
+                    }
+                    var fields = testFields(event)
+                    fields.append(("expression", .string(expectation.expression.code)))
+                    let loc = expectation.expression.sourceLocation
+                    fields.append(
+                        (
+                            "source_location",
+                            .object([
+                                ("fileID", .string(loc.file.id)),
+                                ("line", .number(Swift.Int(loc.line.underlying))),
+                                ("column", .number(Swift.Int(clamping: loc.column))),
+                            ])
+                        )
+                    )
+                    if let failure = expectation.failure {
+                        fields.append(("message", .string(failure.message.plain)))
+                        if let expected = failure.expected {
+                            fields.append(("expected", .string(expected.string)))
+                        }
+                        if let actual = failure.actual {
+                            fields.append(("actual", .string(actual.string)))
+                        }
+                    }
+                    return envelope(event, "expectationFailed", payload: .object(fields))
+
+                case .issueRecorded:
+                    guard let issue = event.issue else { return nil }
+                    var fields = testFields(event)
+                    fields.append(("issue_kind", .string("\(issue.kind)")))
+                    if let loc = issue.sourceLocation {
+                        fields.append(
+                            (
+                                "source_location",
+                                .object([
+                                    ("fileID", .string(loc.file.id)),
+                                    ("line", .number(Swift.Int(loc.line.underlying))),
+                                    ("column", .number(Swift.Int(clamping: loc.column))),
+                                ])
+                            )
+                        )
+                    }
+                    return envelope(event, "issueRecorded", payload: .object(fields))
+
+                case .run.ended:
+                    var fields: [(Swift.String, JSON)] = []
+                    if let elapsed = event.elapsed {
+                        fields.append(("elapsed_seconds", .number(elapsed.in.seconds)))
+                    }
+                    return envelope(event, "runEnded", payload: .object(fields))
+
+                default:
+                    if let payload = event.payload {
+                        let parsed: JSON
+                        do throws(JSON.Error) {
+                            parsed = try JSON.parse(payload)
+                        } catch {
+                            parsed = .string(payload)
+                        }
+                        return envelope(event, event.kind.underlying, payload: parsed)
+                    }
+                    return nil
+                }
+            }
+
+            private static func envelope(_ event: Test.Event, _ kind: Swift.String, payload: JSON = .null) -> JSON {
+                let id: (Swift.String, JSON) = ("id", .string(event.identifier.description))
+                let parent: (Swift.String, JSON) = ("parent_id", event.parent.map { .string($0.description) } ?? .null)
+                if payload.isNull {
+                    return .object([
+                        ("version", .number(1)),
+                        id,
+                        parent,
+                        ("kind", .string(kind)),
+                    ])
+                }
+                return .object([
+                    ("version", .number(1)),
+                    id,
+                    parent,
+                    ("kind", .string(kind)),
+                    ("payload", payload),
+                ])
+            }
+
+            private static func testFields(_ event: Test.Event) -> [(Swift.String, JSON)] {
+                var fields: [(Swift.String, JSON)] = []
+                if let id = event.id {
+                    fields.append(("test_id", .string(id.fullyQualifiedName)))
+                }
+                return fields
+            }
+        }
+    }
+#endif
