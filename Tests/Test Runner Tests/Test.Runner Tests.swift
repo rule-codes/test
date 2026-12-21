@@ -172,5 +172,22 @@
             }
             #expect(events.first { $0.kind == .run.ended }?.parent == run?.identifier)
         }
+
+        @Test
+        func `every event of a run carries a wall-clock time and a monotonic time`() async {
+            var registry = Test::Test.Plan.Registry()
+            registry.add(id: .stub("timedTest")) {
+                expect(true)
+            }
+            let plan = registry.finalize()
+
+            let (reporter, spy) = Test::Test.Reporter.Spy.make()
+            _ = await Test::Test.Runner(reporter: reporter).run(plan)
+
+            let events = spy.events
+            #expect(events.allSatisfy { $0.wall != nil && $0.monotonic != nil })
+            let monotonic = events.compactMap(\.monotonic)
+            #expect(monotonic == monotonic.sorted())
+        }
     }
 #endif

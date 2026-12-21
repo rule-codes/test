@@ -184,7 +184,7 @@
 
             if Test.History.Storage.isEnabled {
                 let record = Test.History.Record(
-                    timestamp: Self.realtime(),
+                    timestamp: Test.Event.realtime(),
                     testID: entry.id,
                     metric: config.evaluation.metric,
                     value: metricValue,
@@ -260,16 +260,6 @@
                     )
                 )
             }
-        }
-    }
-
-    extension Test.Trait.Scope.Provider {
-        fileprivate static func realtime() -> Time::Time.Instant {
-            #if os(Windows)
-                Windows.`32`.Kernel.Time.realtime()
-            #else
-                Time::Time.Instant.realtime()
-            #endif
         }
     }
 #endif

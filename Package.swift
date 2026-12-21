@@ -126,6 +126,7 @@ let package = Package(
             name: "Test",
             dependencies: [
                 .product(name: "Tagged", package: "tagged"),
+                .product(name: "Time", package: "time"),
                 .product(name: "Source", package: "source"),
                 .product(name: "Source Standard Library Integration", package: "source"),
                 .product(name: "Sample", package: "sample"),

@@ -1,4 +1,5 @@
 public import Tagged
+public import Time
 extension Test {
 
     @frozen public struct Event: Sendable {
@@ -10,6 +11,10 @@ extension Test {
         public let parent: Identifier?
 
         public let kind: Kind
+
+        public let wall: Time::Time.Instant?
+
+        public let monotonic: Swift::Duration?
 
         public let elapsed: Duration?
 
@@ -30,6 +35,8 @@ extension Test {
             identifier: Identifier = .random(),
             parent: Identifier? = nil,
             kind: Kind,
+            wall: Time::Time.Instant? = nil,
+            monotonic: Swift::Duration? = nil,
             elapsed: Duration? = nil,
             result: Result? = nil,
             case: Test.Case? = nil,
@@ -42,6 +49,8 @@ extension Test {
             self.identifier = identifier
             self.parent = parent
             self.kind = kind
+            self.wall = wall
+            self.monotonic = monotonic
             self.elapsed = elapsed
             self.result = result
             self.`case` = `case`
@@ -95,6 +104,10 @@ extension Test.Event: CustomStringConvertible {
                 ? Swift::String(payload.prefix(64)) + "…"
                 : payload
             parts.append("payload:\(truncated)")
+        }
+
+        if let monotonic {
+            parts.append("monotonic:\(monotonic)")
         }
 
         if let elapsed {
