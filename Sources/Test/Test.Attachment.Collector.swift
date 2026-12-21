@@ -6,7 +6,11 @@ extension Test.Attachment {
         // SAFETY: synchronous test code records attachments from any thread, so an actor cannot hold them; a Mutex owns the list.
         private let _storage = Mutex<[Test.Attachment]>([])
 
-        public init() {}
+        private let _observer: (@Sendable (Test.Attachment) -> Void)?
+
+        public init(observer: (@Sendable (Test.Attachment) -> Void)? = nil) {
+            self._observer = observer
+        }
     }
 
     public static let collector = Collector()
@@ -16,6 +20,7 @@ extension Test.Attachment.Collector {
 
     public func record(_ attachment: Test.Attachment) {
         _storage.withLock { $0.append(attachment) }
+        _observer?(attachment)
     }
 
     public func drain() -> [Test.Attachment] {

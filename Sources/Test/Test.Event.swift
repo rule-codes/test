@@ -30,6 +30,8 @@ extension Test {
 
         public let payload: Swift::String?
 
+        public let attachment: Test.Attachment?
+
         public init(
             id: Test.ID? = nil,
             identifier: Identifier = .random(),
@@ -43,7 +45,8 @@ extension Test {
             reason: Test.Text? = nil,
             expectation: Test.Expectation? = nil,
             issue: Test.Issue? = nil,
-            payload: Swift::String? = nil
+            payload: Swift::String? = nil,
+            attachment: Test.Attachment? = nil
         ) {
             self.id = id
             self.identifier = identifier
@@ -58,6 +61,7 @@ extension Test {
             self.expectation = expectation
             self.issue = issue
             self.payload = payload
+            self.attachment = attachment
         }
     }
 }

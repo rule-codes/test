@@ -19,4 +19,6 @@ extension Tagged where Tag == Test.Event, Underlying == Swift::String {
     public static let expectationChecked: Self = "expectationChecked"
 
     public static let issueRecorded: Self = "issueRecorded"
+
+    public static let attachmentRecorded: Self = "attachmentRecorded"
 }
