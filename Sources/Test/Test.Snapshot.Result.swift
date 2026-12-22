@@ -2,7 +2,7 @@ public import Snapshot
 
 extension Test.Snapshot {
 
-    @frozen public enum Result: Sendable {
+    @frozen public enum Result {
 
         case matched
 

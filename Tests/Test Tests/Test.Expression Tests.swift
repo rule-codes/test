@@ -124,3 +124,12 @@ extension Test::Test.Expression.`Expression Tests`.`Edge Case` {
         #expect(try JSONDecoder().decode(SUT.Expression.self, from: Data(json.utf8)) == expression)
     }
 }
+
+extension Test::Test.Expression.`Expression Tests`.Unit {
+    @Test
+    func `an expression describes itself by its code, a value by its label and text`() {
+        #expect("\(SUT.Expression(id: 1, code: "x == 42", sourceLocation: .stub()))" == "x == 42")
+        #expect("\(SUT.Expression.Value(label: "x", string: "7", typeDescription: "Int"))" == "x = 7")
+        #expect("\(SUT.Expression.Value(string: "7", typeDescription: "Int"))" == "7")
+    }
+}

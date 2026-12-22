@@ -1,6 +1,6 @@
 extension Test.Snapshot {
 
-    @frozen public enum Recording: String, Sendable, Hashable, CaseIterable {
+    @frozen public enum Recording: String, Hashable, CaseIterable {
 
         case never
 

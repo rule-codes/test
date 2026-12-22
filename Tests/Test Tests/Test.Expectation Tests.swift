@@ -145,3 +145,25 @@ extension Test::Test.Expectation.`Expectation Tests`.`Edge Case` {
         #expect(throws: DecodingError.self) { try JSONDecoder().decode(SUT.Expectation.self, from: data) }
     }
 }
+
+extension Test::Test.Expectation.`Expectation Tests`.Unit {
+    @Test
+    func `an expectation describes its outcome, its code and the reason it failed`() {
+        let expression = SUT.Expression(id: 1, code: "x == 42", sourceLocation: .stub())
+        let passing = SUT.Expectation(id: 1, expression: expression, isPassing: true)
+        let failing = SUT.Expectation(id: 2, expression: expression, isPassing: false, failure: .init(message: "mismatch"))
+        #expect("\(passing)" == "✓ x == 42")
+        #expect("\(failing)" == "✗ x == 42: mismatch")
+    }
+
+    @Test
+    func `a failure describes both values when it has both, and its comment`() {
+        let expected = SUT.Expression.Value(string: "42", typeDescription: "Int")
+        let actual = SUT.Expression.Value(label: "x", string: "0", typeDescription: "Int")
+        #expect("\(SUT.Expectation.Failure(message: "mismatch", expected: expected))" == "mismatch")
+        #expect(
+            "\(SUT.Expectation.Failure(message: "mismatch", expected: expected, actual: actual, comment: "at start"))"
+                == "mismatch (expected: 42, actual: x = 0) — at start"
+        )
+    }
+}

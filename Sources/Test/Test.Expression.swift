@@ -3,7 +3,7 @@ public import Tagged
 
 extension Test {
 
-    @frozen public struct Expression: Sendable, Hashable {
+    @frozen public struct Expression: Hashable {
 
         public let id: ID
 

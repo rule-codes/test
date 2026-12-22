@@ -1,6 +1,6 @@
 extension Test.Event {
 
-    @frozen public struct Scope: Sendable, Hashable {
+    @frozen public struct Scope: Hashable {
 
         public let name: Swift::String
 

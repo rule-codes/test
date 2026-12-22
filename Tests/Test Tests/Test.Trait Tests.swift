@@ -136,3 +136,21 @@ extension Test::Test.Trait.`Trait Tests`.`Edge Case` {
         #expect(SUT.Trait.enabled(if: 1 + 1 == 2).kind == .enabled(true, nil))
     }
 }
+
+extension Test::Test.Trait.`Trait Tests`.Unit {
+    @Test(arguments: [
+        (SUT.Trait.time(limit: .seconds(30)), ".timeLimit(30.0 seconds)"),
+        (.tag("smoke"), ".tag(\"smoke\")"),
+        (.enabled(if: true, "always"), ".enabled"),
+        (.disabled(), ".disabled"),
+        (.disabled("flaky"), ".disabled(\"flaky\")"),
+        (.bug("B-1"), ".bug(\"B-1\")"),
+        (.bug("B-1", "crashes"), ".bug(\"B-1\", \"crashes\")"),
+        (.serialized, ".serialized"),
+        (.exclusive(group: "db"), ".exclusive(\"db\")"),
+        (.timed(iterations: 5), ".timed(iterations: 5)"),
+    ])
+    func `a trait describes itself as it is written`(trait: Test::Test.Trait, text: String) {
+        #expect(trait.description == text)
+    }
+}

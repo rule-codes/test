@@ -2,7 +2,7 @@ public import Tagged
 public import Time
 extension Test {
 
-    @frozen public struct Event: Sendable {
+    @frozen public struct Event {
 
         public let id: Test.ID?
 
@@ -125,3 +125,6 @@ extension Test.Event: CustomStringConvertible {
 #if !hasFeature(Embedded)
     extension Test.Event: Codable {}
 #endif
+
+extension Test.Event: Swift.Equatable {}
+extension Test.Event: Swift.Hashable {}

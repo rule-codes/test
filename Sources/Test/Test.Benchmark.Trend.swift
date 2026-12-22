@@ -2,7 +2,7 @@ import Sample
 
 extension Test.Benchmark {
 
-    @frozen public struct Trend: Sendable {
+    @frozen public struct Trend {
 
         public let z: Double
 
@@ -58,3 +58,6 @@ extension Test.Benchmark.Trend {
         self.init(z: z, interpretation: interpretation)
     }
 }
+
+extension Test.Benchmark.Trend: Swift.Equatable {}
+extension Test.Benchmark.Trend: Swift.Hashable {}

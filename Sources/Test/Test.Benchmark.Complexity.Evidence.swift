@@ -1,6 +1,6 @@
 extension Test.Benchmark.Complexity {
 
-    @frozen public struct Evidence: Sendable {
+    @frozen public struct Evidence {
 
         public let exponent: Exponent
 

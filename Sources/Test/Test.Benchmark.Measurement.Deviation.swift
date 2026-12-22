@@ -2,7 +2,7 @@ public import Sample
 
 extension Test.Benchmark.Measurement {
 
-    @frozen public struct Deviation: Sendable {
+    @frozen public struct Deviation {
 
         @usableFromInline
         let batch: Sample.Batch<Swift.Duration>

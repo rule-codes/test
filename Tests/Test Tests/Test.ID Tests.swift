@@ -76,3 +76,23 @@ extension Test::Test.ID.`ID Tests`.`Edge Case` {
         #expect(!(b < a))
     }
 }
+
+extension Test::Test.ID.`ID Tests`.Unit {
+    @Test
+    func `tests sort by module, then suite with none first, then name, then place`() {
+        let sorted = [
+            SUT.ID.stub("b", module: "A"),
+            SUT.ID.stub("a", module: "A", suite: "S", line: 1),
+            SUT.ID.stub("a", module: "A", suite: "S", line: 2),
+            SUT.ID.stub("b", module: "A", suite: "S"),
+            SUT.ID.stub("a", module: "B"),
+        ]
+        for (index, earlier) in sorted.enumerated() {
+            #expect(!(earlier < earlier))
+            for later in sorted.dropFirst(index + 1) {
+                #expect(earlier < later)
+                #expect(!(later < earlier))
+            }
+        }
+    }
+}

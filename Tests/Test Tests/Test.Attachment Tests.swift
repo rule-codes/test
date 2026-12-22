@@ -1,4 +1,5 @@
 import Byte
+import Foundation
 import IETF_RFC_6838
 import Test
 import Testing
@@ -83,5 +84,18 @@ extension Test::Test.Attachment.`Attachment Tests`.Unit {
         #expect(drained[0].name == "first.txt")
         #expect(drained[1].name == "second.txt")
         #expect(drained[2].name == "third.txt")
+    }
+}
+
+extension Test::Test.Attachment.`Attachment Tests`.Unit {
+
+    @Test func `an attachment survives a JSON round trip, with and without a content type`() throws {
+        for original in [
+            SUT.Attachment(name: "msg.txt", string: "h\u{E9}llo"),
+            SUT.Attachment(name: "data.bin", bytes: ([0x00, 0xFF] as [UInt8]).map(Byte.init(bitPattern:))),
+        ] {
+            let decoded = try JSONDecoder().decode(SUT.Attachment.self, from: JSONEncoder().encode(original))
+            #expect(decoded == original)
+        }
     }
 }

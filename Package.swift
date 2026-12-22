@@ -20,27 +20,15 @@ let package = Package(
             name: "Test Standard Library Integration",
             targets: ["Test Standard Library Integration"]
         ),
-        .library(
-            name: "Test Benchmark",
-            targets: ["Test Benchmark"]
-        ),
         .library(name: "Test Apple", targets: ["Test Apple"]),
     ],
     traits: [
         .trait(
-            name: "Benchmark",
-            description: "Test Benchmark: Test.Benchmark.Modifier and the measurement bridge over swift-benchmark."
-        ),
-        .trait(
             name: "Text",
             description: "Test Apple: the adapter to Apple's Testing, which reads source coordinates through Text."
-        ),
+        )
     ],
     dependencies: [
-        .package(
-            url: "https://github.com/rule-codes/benchmark",
-            branch: "main"
-        ),
         .package(
             url: "https://github.com/rule-codes/cardinal",
             branch: "main"
@@ -122,14 +110,6 @@ let package = Package(
             ]
         ),
         .target(
-            name: "Test Benchmark",
-            dependencies: [
-                .target(name: "Test"),
-                .product(name: "Benchmark", package: "benchmark", condition: .when(traits: ["Benchmark"])),
-                .product(name: "Source", package: "source", condition: .when(traits: ["Benchmark"])),
-            ]
-        ),
-        .target(
             name: "Test Apple",
             dependencies: [
                 .target(name: "Test"),
@@ -137,6 +117,7 @@ let package = Package(
                 .product(name: "Text", package: "text", condition: .when(traits: ["Text"])),
                 .product(name: "Tagged", package: "tagged", condition: .when(traits: ["Text"])),
                 .product(name: "Byte", package: "byte", condition: .when(traits: ["Text"])),
+                .product(name: "Cardinal", package: "cardinal", condition: .when(traits: ["Text"])),
             ]
         ),
         .testTarget(

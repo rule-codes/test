@@ -17,14 +17,7 @@ extension Test.Snapshot.Diff {
             return Test.Text()
         }
 
-        let changes = Sequence.Difference.diff(old, new)
-        let (removed, inserted) = changes.counts()
-
-        guard removed > .zero || inserted > .zero else {
-            return Test.Text()
-        }
-
-        let diffHunks = changes.hunks(contextLines: contextLines)
+        let diffHunks = Sequence.Difference.diff(old, new).hunks(contextLines: contextLines)
         var segments: [Test.Text.Segment] = []
 
         for (hunkIndex, hunk) in diffHunks.enumerated() {

@@ -3,7 +3,7 @@ public import Sample
 
 extension Test.Benchmark {
 
-    @frozen public struct Measurement: Sendable {
+    @frozen public struct Measurement {
 
         public let durations: [Swift.Duration]
 

@@ -1,6 +1,6 @@
 extension Test.Benchmark {
 
-    @frozen public enum Allocations: Sendable, Hashable {
+    @frozen public enum Allocations: Hashable {
 
         case tracked
 

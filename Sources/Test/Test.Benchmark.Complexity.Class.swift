@@ -2,7 +2,7 @@ import Numeric
 
 extension Test.Benchmark.Complexity {
 
-    @frozen public enum Class: Swift::String, Sendable, Hashable, CaseIterable, Comparable, CustomStringConvertible {
+    @frozen public enum Class: Swift::String, Hashable, CaseIterable, Comparable, CustomStringConvertible {
 
         case constant
 

@@ -1,6 +1,6 @@
 extension Test.Event {
 
-    @frozen public enum Result: Sendable, Hashable {
+    @frozen public enum Result: Hashable {
 
         case passed
 

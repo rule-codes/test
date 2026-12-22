@@ -21,6 +21,11 @@
                     #expect(apple.column == 9)
                 }
 
+                @Test func `a source without a path maps to its file id`() {
+                    let source = Source.Location(fileID: "Module/File.swift", filePath: nil, line: 1, column: 1)
+                    #expect(NeutralTest.Apple.source(source).filePath == "Module/File.swift")
+                }
+
                 @Test func `an issue with its own source and context records both on the current Apple test`() {
                     let recorder = NeutralTest.Apple.Recorder()
                     let kind = NeutralTest.Issue.Kind.system("adapter probe")

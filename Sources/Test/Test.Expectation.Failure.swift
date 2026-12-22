@@ -1,6 +1,6 @@
 extension Test.Expectation {
 
-    @frozen public struct Failure: Sendable, Hashable {
+    @frozen public struct Failure: Hashable {
 
         public let message: Test.Text
 

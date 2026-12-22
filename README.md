@@ -11,19 +11,16 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `.package(url: "https://github.com/rule-codes/test", branch: "main")`
 - `.product(name: "Test", package: "test")`
 - `.product(name: "Test Standard Library Integration", package: "test")`
-- `.product(name: "Test Benchmark", package: "test")`
 - `.product(name: "Test Apple", package: "test")`
 
 ## Products
 
 - `Test` (library)
 - `Test Standard Library Integration` (library)
-- `Test Benchmark` (library)
 - `Test Apple` (library)
 
 ## Traits
 
-- `Benchmark`
 - `Text`
 
 ## Platforms

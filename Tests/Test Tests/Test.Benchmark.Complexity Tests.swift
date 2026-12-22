@@ -328,3 +328,21 @@ extension Test::Test.Benchmark.Complexity.`Complexity Tests`.`Edge Case` {
         #expect(candidate.effectiveExponent == 0)
     }
 }
+
+extension Test::Test.Benchmark.Complexity.Class.`Class Tests`.Unit {
+    @Test
+    func `a class describes itself by its name`() {
+        #expect("\(SUT.Benchmark.Complexity.Class.linearithmic)" == "linearithmic")
+    }
+}
+
+extension Test::Test.Benchmark.Complexity.`Complexity Tests`.`Edge Case` {
+    @Test
+    func `a class with one usable size and no exponent of its own has the exponent 0`() throws {
+        let evidence = SUT.Benchmark.Complexity.evidence(
+            from: [(size: 1, metric: .seconds(1)), (size: 2, metric: .seconds(2))],
+            classes: [.logarithmic]
+        )
+        #expect(try #require(evidence.candidates.first).effectiveExponent == 0)
+    }
+}

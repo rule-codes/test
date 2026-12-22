@@ -1,7 +1,7 @@
 public import Tagged
 extension Test {
 
-    @frozen public struct Expectation: Sendable, Hashable {
+    @frozen public struct Expectation: Hashable {
 
         public let id: ID
 
@@ -17,14 +17,7 @@ extension Test {
             isPassing: Bool,
             failure: Failure? = nil
         ) {
-            precondition(
-                !isPassing || failure == nil,
-                "Passing expectation must not have a failure"
-            )
-            precondition(
-                isPassing || failure != nil,
-                "Failing expectation must have a failure reason"
-            )
+            precondition(isPassing == (failure == nil))
             self.id = id
             self.expression = expression
             self.isPassing = isPassing

@@ -4,7 +4,7 @@ public import IETF_RFC_6838
 
 extension Test {
 
-    @frozen public struct Attachment: Sendable {
+    @frozen public struct Attachment {
 
         public let name: Swift::String
 
@@ -59,3 +59,6 @@ extension Test {
         }
     }
 #endif
+
+extension Test.Attachment: Swift.Equatable {}
+extension Test.Attachment: Swift.Hashable {}

@@ -1,6 +1,6 @@
 extension Test.Benchmark {
 
-    @frozen public struct Configuration: Sendable, Hashable {
+    @frozen public struct Configuration: Hashable {
 
         public var iteration: Iteration
 

@@ -1,6 +1,6 @@
 extension Test.Benchmark {
 
-    @frozen public enum Error: Swift::Error, Sendable, CustomStringConvertible {
+    @frozen public enum Error: Swift::Error, CustomStringConvertible {
 
         case thresholdExceeded(
             test: Swift::String,
@@ -48,3 +48,6 @@ extension Test.Benchmark.Error {
         }
     }
 }
+
+extension Test.Benchmark.Error: Swift.Equatable {}
+extension Test.Benchmark.Error: Swift.Hashable {}

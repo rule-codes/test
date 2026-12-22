@@ -2,7 +2,7 @@ public import Sample
 
 extension Test.Benchmark.Complexity {
 
-    @frozen public struct Exponent: Sendable, Hashable {
+    @frozen public struct Exponent: Hashable {
 
         public let value: Double
 

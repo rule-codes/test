@@ -98,3 +98,19 @@ extension Test::Test.Text.`Text Tests`.`Edge Case` {
         #expect(text.plain == "hello world")
     }
 }
+
+extension Test::Test.Text.`Text Tests`.Unit {
+    @Test
+    func `an interpolated literal is one plain segment`() {
+        let count = 3
+        let text: SUT.Text = "found \(count) issues"
+        #expect(text.segments == [SUT.Text.Segment("found 3 issues", style: .plain)])
+    }
+
+    @Test
+    func `a text and a segment describe themselves by their content, without style`() {
+        let segment = SUT.Text.Segment("pass", style: .success)
+        #expect("\(segment)" == "pass")
+        #expect("\(SUT.Text([segment, "ed"]))" == "passed")
+    }
+}

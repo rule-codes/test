@@ -1,7 +1,7 @@
 public import Tagged
 extension Test {
 
-    @frozen public struct Case: Sendable, Hashable {
+    @frozen public struct Case: Hashable {
 
         public let id: ID
 

@@ -5,7 +5,7 @@ import Source_Standard_Library_Integration
 
 extension Test {
 
-    @frozen public struct Trait: Sendable, Hashable {
+    @frozen public struct Trait: Hashable {
 
         public let kind: Kind
 
@@ -72,38 +72,6 @@ extension Test.Trait {
                         metric: metric,
                         baselineTolerance: baselineTolerance,
                         trackAllocations: allocations == .tracked
-                    )
-                )
-            )
-        )
-    }
-}
-
-extension Test.Trait {
-
-    @_disfavoredOverload
-    @available(
-        *,
-        deprecated,
-        message: "timed(iterations:warmup:threshold:metric:baselineTolerance:allocations:) takes Cardinal counts, and allocations: .tracked or .untracked in place of trackAllocations:"
-    )
-    public static func timed<Integer: BinaryInteger>(
-        iterations: Integer,
-        warmup: Integer = 0,
-        threshold: Swift.Duration? = nil,
-        metric: Test.Benchmark.Metric = .median,
-        baselineTolerance: Double? = nil,
-        trackAllocations: Bool = false
-    ) -> Self {
-        Self(
-            kind: .timed(
-                .init(
-                    iteration: .init(count: iterations, warmup: warmup),
-                    evaluation: .init(
-                        threshold: threshold,
-                        metric: metric,
-                        baselineTolerance: baselineTolerance,
-                        trackAllocations: trackAllocations
                     )
                 )
             )
