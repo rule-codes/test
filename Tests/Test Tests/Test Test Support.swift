@@ -5,7 +5,7 @@ extension Source.Location {
 
     static func stub(
         fileID: String = "TestModule/File.swift",
-        filePath: String? = nil,
+        filePath: Path? = nil,
         line: Int = 1,
         column: Int = 1
     ) -> Self {

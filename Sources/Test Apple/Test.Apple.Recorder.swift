@@ -1,5 +1,6 @@
 #if Text
     internal import Byte
+    public import Path
     public import Source
     public import Test
     internal import struct Testing.Attachment
@@ -18,7 +19,7 @@
 
             public init(
                 fileID: Swift::String = #fileID,
-                filePath: Swift::String = #filePath,
+                filePath: Path = #filePath,
                 line: Int = #line,
                 column: Int = #column
             ) {

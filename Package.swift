@@ -38,6 +38,10 @@ let package = Package(
             branch: "main"
         ),
         .package(
+            url: "https://github.com/rule-codes/path",
+            branch: "main"
+        ),
+        .package(
             url: "https://github.com/rule-codes/source",
             branch: "main"
         ),
@@ -113,6 +117,7 @@ let package = Package(
             name: "Test Apple",
             dependencies: [
                 .target(name: "Test"),
+                .product(name: "Path", package: "path", condition: .when(traits: ["Text"])),
                 .product(name: "Source", package: "source", condition: .when(traits: ["Text"])),
                 .product(name: "Text", package: "text", condition: .when(traits: ["Text"])),
                 .product(name: "Tagged", package: "tagged", condition: .when(traits: ["Text"])),

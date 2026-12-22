@@ -1,5 +1,6 @@
 #if Text
     internal import Cardinal
+    internal import Path
     public import Source
     internal import Tagged
     public import Test
@@ -16,7 +17,7 @@
         public static func source(_ source: Source.Location) -> Testing.SourceLocation {
             .init(
                 fileID: source.file.id,
-                filePath: source.file.path ?? source.file.id,
+                filePath: source.file.path?.string ?? source.file.id,
                 line: Int(source.line.underlying),
                 column: Int(clamping: source.column)
             )
