@@ -54,10 +54,6 @@ let package = Package(
             branch: "main"
         ),
         .package(
-            url: "https://github.com/rule-codes/async",
-            branch: "main"
-        ),
-        .package(
             url: "https://github.com/rule-codes/sequence",
             branch: "main"
         ),
@@ -74,7 +70,6 @@ let package = Package(
             branch: "main"
         ),
         .package(url: "https://github.com/rule-codes/carrier", branch: "main"),
-        .package(url: "https://github.com/rule-codes/difference", branch: "main"),
         .package(url: "https://github.com/rule-codes/snapshot", branch: "main"),
         .package(url: "https://github.com/rule-codes/text", branch: "main", traits: ["Byte"]),
         .package(url: "https://github.com/rule-codes/ietf-rfc-6838", branch: "main"),
@@ -90,7 +85,6 @@ let package = Package(
                 .product(name: "Source Standard Library Integration", package: "source"),
                 .product(name: "Sample", package: "sample"),
                 .product(name: "Numeric", package: "numeric"),
-                .product(name: "Async Callback", package: "async"),
                 .product(
                     name: "Sequence",
                     package: "sequence"
@@ -98,7 +92,6 @@ let package = Package(
                 .product(name: "Byte", package: "byte"),
                 .product(name: "Carrier", package: "carrier"),
                 .product(name: "Cardinal", package: "cardinal"),
-                .product(name: "Difference", package: "difference"),
                 .product(name: "Snapshot", package: "snapshot"),
                 .product(name: "IETF RFC 6838", package: "ietf-rfc-6838"),
             ]
@@ -112,7 +105,6 @@ let package = Package(
             dependencies: [
                 .target(name: "Test"),
                 .product(name: "Byte", package: "byte"),
-                .product(name: "Async Callback", package: "async"),
                 .product(name: "Sequence", package: "sequence"),
                 .product(name: "Source", package: "source"),
                 .product(name: "Tagged", package: "tagged"),
