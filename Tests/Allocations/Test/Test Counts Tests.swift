@@ -12,8 +12,8 @@
         }
 
         @Test
-        func `Text.init(_:) builds the segment array it keeps`() {
-            Self.record("Test.Text.init(_:)", expected: 1) {
+        func `Text.init(_: String) builds the segment array it keeps`() {
+            Self.record("Test.Text.init(_: String)", expected: 1) {
                 Benchmark.consume(Test.Text("a"))
             }
         }
