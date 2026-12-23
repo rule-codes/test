@@ -30,8 +30,8 @@ extension Test.Event.Identifier {
 extension Test.Event.Identifier: CustomStringConvertible {
 
     public var description: Swift::String {
-        let digits = Array("0123456789abcdef")
         var result = Swift::String()
+        result.reserveCapacity(36)
         var index = 0
         for word in [high, low] {
             var shift = 60
@@ -39,7 +39,8 @@ extension Test.Event.Identifier: CustomStringConvertible {
                 if index == 8 || index == 12 || index == 16 || index == 20 {
                     result.append("-")
                 }
-                result.append(digits[Int((word >> UInt64(shift)) & 0xF)])
+                let nibble = UInt8(truncatingIfNeeded: (word >> UInt64(shift)) & 0xF)
+                result.unicodeScalars.append(Unicode.Scalar(nibble < 10 ? UInt8(48) + nibble : UInt8(87) + nibble))
                 index += 1
                 shift -= 4
             }

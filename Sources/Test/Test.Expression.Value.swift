@@ -27,13 +27,21 @@ extension Test.Expression {
                 self.label = label
                 self.string = String(describing: value)
                 self.typeDescription = String(describing: type(of: value))
-
-                let mirror = Mirror(reflecting: value)
-                self.isNil = mirror.displayStyle == .optional && mirror.children.isEmpty
+                self.isNil = (value as? any Absence)?.isAbsent ?? false
             }
         #endif
     }
 }
+
+#if !hasFeature(Embedded)
+    private protocol Absence {
+        var isAbsent: Bool { get }
+    }
+
+    extension Optional: Absence {
+        fileprivate var isAbsent: Bool { self == nil }
+    }
+#endif
 
 extension Test.Expression.Value: CustomStringConvertible {
 
