@@ -1,0 +1,26 @@
+name: Windows diagnosis
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    name: Build and test on Windows
+    runs-on: windows-2022
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: SwiftyLab/setup-swift@38f54a76b70d989321de9dc7c840618c08cf56e9 # v1.14.0
+        with:
+          swift-version: "6.4"
+          cache-snapshot: false
+      - name: Build and test
+        shell: bash
+        run: |
+          git config --global core.longpaths true
+          swift test --build-system native --enable-all-traits 2>&1 | tee test.log
