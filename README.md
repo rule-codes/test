@@ -2,7 +2,7 @@
 
 Use this package when you need a value vocabulary for what happens in a test run, independent of any particular test runner: start from Test.Event, which carries Test.ID, Test.Case, Test.Expectation, Test.Issue and Test.Text, and from Test.Trait for the declared traits.
 
-Class: atom.
+Class: composition.
 
 Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €1,000 a year.
 
@@ -76,6 +76,8 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `Test.Snapshot.Diff` (enum)
 - `Test.Snapshot.Inline` (enum)
 - `Test.Snapshot.Recording` (enum)
+- `Test.Snapshot.Recordings` (struct)
+- `Test.Snapshot.Recordings.Comparison` (struct)
 - `Test.Snapshot.Result` (enum)
 - `Test.Snapshot.Result.Facets` (struct)
 - `Test.Text` (struct)
@@ -89,8 +91,3 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `Test.Apple` (enum)
 - `Test.Apple.Deadline` (struct)
 - `Test.Apple.Recorder` (struct)
-
-### Test_Benchmark
-
-- `Test.Benchmark.Association` (struct)
-- `Test.Benchmark.Modifier` (struct)
