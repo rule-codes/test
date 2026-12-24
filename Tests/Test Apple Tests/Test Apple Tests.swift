@@ -1,4 +1,5 @@
 #if Text
+    import Path
     import Source
     internal import Test
     import Testing
@@ -30,18 +31,19 @@
                     let recorder = NeutralTest.Apple.Recorder()
                     let kind = NeutralTest.Issue.Kind.system("adapter probe")
                     let expected = "\(kind): expected adapter context"
+                    let file: Path = "/tmp/Issue.swift"
                     withKnownIssue {
                         recorder.record(
                             NeutralTest.Issue(
                                 kind: kind,
-                                sourceLocation: Source.Location(fileID: "Probe/Issue.swift", filePath: "/tmp/Issue.swift", line: 23, column: 5),
+                                sourceLocation: Source.Location(fileID: "Probe/Issue.swift", filePath: file, line: 23, column: 5),
                                 context: "expected adapter context"
                             )
                         )
                     } matching: { issue in
                         issue.comments.map(\.rawValue) == [expected]
                             && issue.sourceLocation?.fileID == "Probe/Issue.swift"
-                            && issue.sourceLocation?.filePath == "/tmp/Issue.swift"
+                            && issue.sourceLocation?.filePath == file.string
                             && issue.sourceLocation?.line == 23
                             && issue.sourceLocation?.column == 5
                     }

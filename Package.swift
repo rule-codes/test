@@ -130,6 +130,7 @@ let package = Package(
             dependencies: [
                 .target(name: "Test Apple"),
                 .target(name: "Test"),
+                .product(name: "Path", package: "path"),
                 .product(
                     name: "Source",
                     package: "source"
