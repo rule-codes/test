@@ -1,31 +1,20 @@
+import Product_Macro
 public import Sample
+
 extension Test.Benchmark {
 
+    @Memberwise
     @frozen public struct Evaluation: Hashable {
 
         public var threshold: Swift.Duration?
 
-        public var metric: Metric
+        public var metric: Metric = Metric.median
 
         public var baselineTolerance: Double?
 
-        public var trackAllocations: Bool
+        public var trackAllocations: Bool = false
 
-        public var printResults: Bool
-
-        public init(
-            threshold: Swift.Duration? = nil,
-            metric: Metric = .median,
-            baselineTolerance: Double? = nil,
-            trackAllocations: Bool = false,
-            printResults: Bool = true
-        ) {
-            self.threshold = threshold
-            self.metric = metric
-            self.baselineTolerance = baselineTolerance
-            self.trackAllocations = trackAllocations
-            self.printResults = printResults
-        }
+        public var printResults: Bool = true
     }
 }
 

@@ -1,31 +1,24 @@
+import Product_Macro
 public import Source
+
 extension Test {
 
+    @Memberwise
     @frozen public struct Issue: Hashable {
 
         public let kind: Kind
 
+        @Default(Severity.error)
         public let severity: Severity
 
+        @Default(nil)
         public let sourceLocation: Source.Location?
 
+        @Default(false)
         public let isKnown: Bool
 
+        @Default(nil)
         public let context: Test.Text?
-
-        public init(
-            kind: Kind,
-            severity: Severity = .error,
-            sourceLocation: Source.Location? = nil,
-            isKnown: Bool = false,
-            context: Test.Text? = nil
-        ) {
-            self.kind = kind
-            self.severity = severity
-            self.sourceLocation = sourceLocation
-            self.isKnown = isKnown
-            self.context = context
-        }
     }
 }
 

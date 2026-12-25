@@ -1,30 +1,23 @@
+import Product_Macro
+
 extension Test.Expectation {
 
+    @Memberwise
     @frozen public struct Failure: Hashable {
 
         public let message: Test.Text
 
+        @Default(nil)
         public let expected: Test.Expression.Value?
 
+        @Default(nil)
         public let actual: Test.Expression.Value?
 
+        @Default(nil)
         public let difference: Test.Text?
 
+        @Default(nil)
         public let comment: Test.Text?
-
-        public init(
-            message: Test.Text,
-            expected: Test.Expression.Value? = nil,
-            actual: Test.Expression.Value? = nil,
-            difference: Test.Text? = nil,
-            comment: Test.Text? = nil
-        ) {
-            self.message = message
-            self.expected = expected
-            self.actual = actual
-            self.difference = difference
-            self.comment = comment
-        }
     }
 }
 

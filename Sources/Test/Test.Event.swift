@@ -1,68 +1,52 @@
+import Product_Macro
 public import Tagged
 public import Time
+
 extension Test {
 
+    @Memberwise
     @frozen public struct Event {
 
+        @Default(nil)
         public let id: Test.ID?
 
+        @Default(Identifier.random())
         public let identifier: Identifier
 
+        @Default(nil)
         public let parent: Identifier?
 
         public let kind: Kind
 
+        @Default(nil)
         public let wall: Time::Time.Instant?
 
+        @Default(nil)
         public let monotonic: Swift::Duration?
 
+        @Default(nil)
         public let elapsed: Duration?
 
+        @Default(nil)
         public let result: Result?
 
+        @Default(nil)
         public let `case`: Test.Case?
 
+        @Default(nil)
         public let reason: Test.Text?
 
+        @Default(nil)
         public let expectation: Test.Expectation?
 
+        @Default(nil)
         public let issue: Test.Issue?
 
+        @Default(nil)
         public let payload: Swift::String?
 
+        @Default(nil)
         public let attachment: Test.Attachment?
-
-        public init(
-            id: Test.ID? = nil,
-            identifier: Identifier = .random(),
-            parent: Identifier? = nil,
-            kind: Kind,
-            wall: Time::Time.Instant? = nil,
-            monotonic: Swift::Duration? = nil,
-            elapsed: Duration? = nil,
-            result: Result? = nil,
-            case: Test.Case? = nil,
-            reason: Test.Text? = nil,
-            expectation: Test.Expectation? = nil,
-            issue: Test.Issue? = nil,
-            payload: Swift::String? = nil,
-            attachment: Test.Attachment? = nil
-        ) {
-            self.id = id
-            self.identifier = identifier
-            self.parent = parent
-            self.kind = kind
-            self.wall = wall
-            self.monotonic = monotonic
-            self.elapsed = elapsed
-            self.result = result
-            self.`case` = `case`
-            self.reason = reason
-            self.expectation = expectation
-            self.issue = issue
-            self.payload = payload
-            self.attachment = attachment
-        }
     }
 }
 

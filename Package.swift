@@ -66,6 +66,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/text", branch: "main", traits: ["Byte"]),
         .package(url: "https://github.com/rule-codes/ietf-rfc-6838", branch: "main"),
         .package(url: "https://github.com/rule-codes/time", branch: "main"),
+        .package(url: "https://github.com/rule-codes/product", branch: "main", traits: ["Macro"]),
     ],
     targets: [
         .target(
@@ -86,6 +87,7 @@ let package = Package(
                 .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "Snapshot", package: "snapshot"),
                 .product(name: "IETF RFC 6838", package: "ietf-rfc-6838"),
+                .product(name: "Product Macro", package: "product"),
             ]
         ),
         .target(

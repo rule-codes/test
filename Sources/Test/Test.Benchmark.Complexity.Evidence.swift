@@ -1,5 +1,8 @@
+import Product_Macro
+
 extension Test.Benchmark.Complexity {
 
+    @Memberwise
     @frozen public struct Evidence {
 
         public let exponent: Exponent
@@ -13,21 +16,5 @@ extension Test.Benchmark.Complexity {
         public let points: [(size: Int, metric: Duration)]
 
         public let metricCV: Double
-
-        public init(
-            exponent: Exponent,
-            candidates: [Candidate.Fit],
-            growthRatios: [Double],
-            monotonicity: Test.Benchmark.Trend,
-            points: [(size: Int, metric: Duration)],
-            metricCV: Double
-        ) {
-            self.exponent = exponent
-            self.candidates = candidates
-            self.growthRatios = growthRatios
-            self.monotonicity = monotonicity
-            self.points = points
-            self.metricCV = metricCV
-        }
     }
 }
