@@ -14,10 +14,10 @@ extension Test.Benchmark.Complexity {
     ) -> Evidence {
         let averaging = Sample.Averaging<Swift.Duration>.duration
 
-        var data = points.map { (size: $0.size, seconds: averaging.project($0.metric)) }
-        data.sort { $0.size < $1.size }
-
-        let valid = data.filter { $0.size > 0 && $0.seconds > 0 }
+        let valid = points.lazy
+            .map { (size: $0.size, seconds: averaging.project($0.metric)) }
+            .filter { $0.size > 0 && $0.seconds > 0 }
+            .sorted { $0.size < $1.size }
 
         let logX = valid.map { Double.math.log2(Double($0.size)) }
         let logY = valid.map { Double.math.log2($0.seconds) }

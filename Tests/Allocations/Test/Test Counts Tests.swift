@@ -83,5 +83,28 @@
                 Benchmark.consume(joined)
             }
         }
+
+        @Test
+        func `A measurement keeps its durations sorted`() {
+            let durations: [Swift.Duration] = [.zero]
+            // CEILING: the sorted copy the measurement keeps is a buffer and the object that owns it.
+            Self.record("Test.Benchmark.Measurement.init(durations:)", expected: 2) {
+                Benchmark.consume(Test.Benchmark.Measurement(durations: durations))
+            }
+        }
+
+        @Test
+        func `The description of a benchmark failure is one string that grows once`() {
+            let error = Test.Benchmark.Error.thresholdExceeded(
+                test: "a",
+                metric: .min,
+                expected: .zero,
+                actual: .zero
+            )
+            // CEILING: interpolation reserves for the literal text, so the values appended to it grow the string once.
+            Self.record("Test.Benchmark.Error.description", expected: 2) {
+                Benchmark.consume(error.description)
+            }
+        }
     }
 #endif
