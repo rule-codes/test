@@ -24,11 +24,18 @@ let package = Package(
     ],
     traits: [
         .trait(
+            name: "Property",
+            description:
+                "Test.Property: a test run on many values made from a seed, a failure reported with the seed and the smallest value that still fails; with Text, its adapter to Apple's Testing in Test Apple."
+        ),
+        .trait(
             name: "Text",
             description: "Test Apple: the adapter to Apple's Testing, which reads source coordinates through Text."
-        )
+        ),
     ],
     dependencies: [
+        .package(url: "https://github.com/rule-codes/arbitrary", branch: "main"),
+        .package(url: "https://github.com/rule-codes/random", branch: "main"),
         .package(
             url: "https://github.com/rule-codes/cardinal",
             branch: "main"
@@ -88,6 +95,8 @@ let package = Package(
                 .product(name: "Snapshot", package: "snapshot"),
                 .product(name: "IETF RFC 6838", package: "ietf-rfc-6838"),
                 .product(name: "Product Macro", package: "product"),
+                .product(name: "Arbitrary", package: "arbitrary", condition: .when(traits: ["Property"])),
+                .product(name: "Random", package: "random", condition: .when(traits: ["Property"])),
             ]
         ),
         .target(
@@ -106,6 +115,7 @@ let package = Package(
                 .product(name: "Sample", package: "sample"),
                 .product(name: "Snapshot", package: "snapshot"),
                 .product(name: "IETF RFC 6838", package: "ietf-rfc-6838"),
+                .product(name: "Arbitrary", package: "arbitrary", condition: .when(traits: ["Property"])),
             ]
         ),
         .testTarget(
@@ -125,6 +135,7 @@ let package = Package(
                 .product(name: "Tagged", package: "tagged", condition: .when(traits: ["Text"])),
                 .product(name: "Byte", package: "byte", condition: .when(traits: ["Text"])),
                 .product(name: "Cardinal", package: "cardinal", condition: .when(traits: ["Text"])),
+                .product(name: "Arbitrary", package: "arbitrary", condition: .when(traits: ["Property"])),
             ]
         ),
         .testTarget(
@@ -137,6 +148,7 @@ let package = Package(
                     name: "Source",
                     package: "source"
                 ),
+                .product(name: "Arbitrary", package: "arbitrary", condition: .when(traits: ["Property"])),
             ]
         ),
     ],

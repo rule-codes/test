@@ -21,6 +21,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 
 ## Traits
 
+- `Property`
 - `Text`
 
 ## Platforms
@@ -72,6 +73,9 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `Test.Issue` (struct)
 - `Test.Issue.Kind` (enum)
 - `Test.Issue.Severity` (enum)
+- `Test.Property` (struct, trait `Property`)
+- `Test.Property.Counterexample` (struct, trait `Property`)
+- `Test.Property.Failure` (enum, trait `Property`)
 - `Test.Snapshot` (enum)
 - `Test.Snapshot.Diff` (enum)
 - `Test.Snapshot.Inline` (enum)
@@ -91,3 +95,15 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `Test.Apple` (enum)
 - `Test.Apple.Deadline` (struct)
 - `Test.Apple.Recorder` (struct)
+
+## Property
+
+With the trait `Property`, a test runs on many values made from a seed (`Arbitrary`, rule-codes/arbitrary). With `Text` as well, `Test Apple` records one issue for a failing run, with the seed, the value that failed and the smallest value that still fails:
+
+```swift
+await Test.Property(count: 100).expect(.integer(in: 0...1_000)) { value in
+    #expect(value < 100)
+}
+```
+
+`Test.Property(seed:)` with the named seed replays that run; `reductions: 0` turns reducing off. Without a test library, `check(_:_:)` throws `Test.Property.Failure`.
