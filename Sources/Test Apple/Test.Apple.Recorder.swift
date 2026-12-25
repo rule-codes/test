@@ -10,7 +10,7 @@
     internal import func Testing.withKnownIssue
 
     extension Test.Apple {
-        @frozen public struct Recorder: Sendable {
+        @frozen public struct Recorder {
             public let source: Source.Location
 
             public init(source: Source.Location) {
@@ -66,4 +66,7 @@
             )
         }
     }
+
+    extension Test.Apple.Recorder: Swift.Equatable {}
+    extension Test.Apple.Recorder: Swift.Hashable {}
 #endif

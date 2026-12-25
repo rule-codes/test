@@ -4,7 +4,7 @@
     public import Testing
 
     extension Test::Test.Apple {
-        @frozen public struct Deadline: Testing.SuiteTrait, Testing.TestTrait, Sendable {
+        @frozen public struct Deadline: Testing.SuiteTrait, Testing.TestTrait {
             public let limit: Swift.Duration
 
             public init(limit: Swift.Duration) {
@@ -51,4 +51,7 @@
             Test::Test.Apple.Deadline(limit: limit)
         }
     }
+
+    extension Test::Test.Apple.Deadline: Swift.Equatable {}
+    extension Test::Test.Apple.Deadline: Swift.Hashable {}
 #endif
