@@ -10,7 +10,7 @@
     public import struct Testing.SourceLocation
 
     extension Test {
-        @frozen public enum Apple {}
+        public enum Apple {}
     }
 
     extension Test.Apple {

@@ -3,7 +3,7 @@ import Sample
 
 extension Test.Benchmark {
 
-    @frozen public enum Complexity {}
+    public enum Complexity {}
 }
 
 extension Test.Benchmark.Complexity {

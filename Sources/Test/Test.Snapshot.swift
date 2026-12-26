@@ -1,4 +1,4 @@
 extension Test {
 
-    @frozen public enum Snapshot {}
+    public enum Snapshot {}
 }
