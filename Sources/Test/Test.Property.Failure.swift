@@ -21,4 +21,7 @@
             }
         }
     }
+
+    extension Test.Property.Failure: Swift.Equatable where Value: Swift.Equatable, Reason: Swift.Equatable {}
+    extension Test.Property.Failure: Swift.Hashable where Value: Swift.Hashable, Reason: Swift.Hashable {}
 #endif

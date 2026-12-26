@@ -2,7 +2,7 @@
     public import Cardinal
 
     extension Test.Property {
-        @frozen public struct Counterexample<Value: Sendable, Reason: Swift.Error>: Sendable {
+        @frozen public struct Counterexample<Value: Sendable, Reason: Swift.Error> {
             public let seed: UInt64
 
             public let run: Cardinal
@@ -33,4 +33,7 @@
             """
         }
     }
+
+    extension Test.Property.Counterexample: Swift.Equatable where Value: Swift.Equatable, Reason: Swift.Equatable {}
+    extension Test.Property.Counterexample: Swift.Hashable where Value: Swift.Hashable, Reason: Swift.Hashable {}
 #endif
