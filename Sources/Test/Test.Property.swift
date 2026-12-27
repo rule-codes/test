@@ -31,7 +31,7 @@
             var source = Random.Seeded(seed: seed)
             var run = Cardinal.zero
             while run < count {
-                run += .one
+                run = run.add.saturating(.one)
                 let draw: Arbitrary<Value>.Draw
                 do throws(Arbitrary<Value>.Error) {
                     draw = try arbitrary.draw(using: &source)
@@ -63,7 +63,7 @@
             var source = Random.Seeded(seed: seed)
             var run = Cardinal.zero
             while run < count {
-                run += .one
+                run = run.add.saturating(.one)
                 let draw: Arbitrary<Value>.Draw
                 do throws(Arbitrary<Value>.Error) {
                     draw = try arbitrary.draw(using: &source)
