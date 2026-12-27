@@ -1,7 +1,9 @@
 #if Property
     public import Cardinal
+    import Product_Macro
 
     extension Test.Property {
+        @Memberwise
         @frozen public struct Counterexample<Value: Sendable, Reason: Swift.Error> {
             public let seed: UInt64
 
@@ -12,14 +14,6 @@
             public let smallest: Value
 
             public let reason: Reason
-
-            public init(seed: UInt64, run: Cardinal, value: Value, smallest: Value, reason: Reason) {
-                self.seed = seed
-                self.run = run
-                self.value = value
-                self.smallest = smallest
-                self.reason = reason
-            }
         }
     }
 
