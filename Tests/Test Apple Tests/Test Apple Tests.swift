@@ -1,6 +1,8 @@
 #if Text
+    import Foundation
     import Path
     import Source
+    import Synchronization
     internal import Test
     import Testing
 
@@ -13,9 +15,9 @@
     extension Relation {
         @Suite struct Test {
             @Suite struct Unit {
-                @Test func `source locations map without losing coordinates`() {
+                @Test func `source locations map without losing coordinates`() throws {
                     let source = Source.Location(fileID: "Module/File.swift", filePath: "/tmp/File.swift", line: 17, column: 9)
-                    let apple = NeutralTest.Apple.source(source)
+                    let apple = try #require(NeutralTest.Apple.source(source))
                     #expect(apple.fileID == source.file.id)
                     #expect(apple.filePath == source.file.path?.string)
                     #expect(apple.line == 17)
@@ -24,7 +26,60 @@
 
                 @Test func `a source without a path maps to its file id`() {
                     let source = Source.Location(fileID: "Module/File.swift", filePath: nil, line: 1, column: 1)
-                    #expect(NeutralTest.Apple.source(source).filePath == "Module/File.swift")
+                    #expect(NeutralTest.Apple.source(source)?.filePath == "Module/File.swift")
+                }
+
+                static let unplaced = [
+                    Source.Location(fileID: "Probe/Nowhere.swift", filePath: nil, line: 0, column: 1),
+                    Source.Location(fileID: "Probe/Nowhere.swift", filePath: nil, line: 1, column: 0),
+                    Source.Location(fileID: "Nowhere.swift", filePath: nil, line: 1, column: 1),
+                    Source.Location(fileID: "Probe/Nowhere.swift", filePath: nil, line: Text.Line.Number(.max), column: 1),
+                    Source.Location(fileID: "Probe/Nowhere.swift", filePath: nil, line: 1, column: Text.Line.Column(_unchecked: Cardinal(UInt.max))),
+                ]
+
+                @Test(arguments: Self.unplaced) func `a source that Swift Testing cannot hold has no Apple location`(_ source: Source.Location) {
+                    #expect(NeutralTest.Apple.source(source) == nil)
+                }
+
+                @Test func `the first and the last line and column that Swift Testing holds have an Apple location`() throws {
+                    let first = try #require(NeutralTest.Apple.source(Source.Location(fileID: "Probe/Edge.swift", filePath: nil, line: 1, column: 1)))
+                    #expect(first.line == 1 && first.column == 1)
+                    let end = UInt(bitPattern: Int.max)
+                    let last = try #require(
+                        NeutralTest.Apple.source(
+                            Source.Location(
+                                fileID: "Probe/Edge.swift",
+                                filePath: nil,
+                                line: Text.Line.Number(end),
+                                column: Text.Line.Column(_unchecked: Cardinal(end))
+                            )
+                        )
+                    )
+                    #expect(last.line == .max && last.column == .max)
+                }
+
+                @Test(arguments: Self.unplaced) func `an issue at a source that Swift Testing cannot hold names that source in its text`(_ source: Source.Location) {
+                    withKnownIssue {
+                        NeutralTest.Apple.Recorder().record(NeutralTest.Issue(kind: .unconditional("lost"), sourceLocation: source))
+                    } matching: { issue in
+                        issue.comments.map(\.rawValue) == ["lost at \(source.file.id):\(source.position)"]
+                    }
+                }
+
+                @Test func `an issue without text at a source that Swift Testing cannot hold still names that source`() {
+                    let source = Source.Location(fileID: "Nowhere.swift", filePath: nil, line: 4, column: 2)
+                    withKnownIssue {
+                        NeutralTest.Apple.Recorder(source: source).record(NeutralTest.Issue(kind: .unconditional("")))
+                    } matching: { issue in
+                        issue.comments.map(\.rawValue) == ["at Nowhere.swift:4:2"]
+                    }
+                }
+
+                @Test func `an attachment is recorded also from a source that Swift Testing cannot hold`() {
+                    let recorder = NeutralTest.Apple.Recorder(source: Self.unplaced[0])
+                    let neutral = NeutralTest.Attachment(name: "probe.txt", string: "kept")
+                    #expect(recorder.attachment(for: neutral).attachableValue == Array("kept".utf8))
+                    recorder.record(neutral)
                 }
 
                 @Test func `an issue with its own source and context records both on the current Apple test`() {
@@ -65,12 +120,12 @@
                     }
                 }
 
-                @Test func `two direct recorder constructions fall back to their own call sites`() {
+                @Test func `two direct recorder constructions fall back to their own call sites`() throws {
                     let (first, firstLine) = (NeutralTest.Apple.Recorder(), #line)
                     let (secondLine, second) = (#line, NeutralTest.Apple.Recorder())
                     let sites = [(first, firstLine, 73), (second, secondLine, 82)]
                     for (recorder, line, column) in sites {
-                        let apple = NeutralTest.Apple.source(recorder.source)
+                        let apple = try #require(NeutralTest.Apple.source(recorder.source))
                         #expect(apple.fileID == #fileID)
                         #expect(apple.filePath == #filePath)
                         #expect(apple.line == line)
@@ -121,6 +176,40 @@
                         NeutralTest.Issue(kind: .system("expected known adapter probe"), isKnown: true)
                     )
                 }
+
+                @Test(.timeLimit(.minutes(1))) func `a known neutral issue reaches the test as known`() async throws {
+                    // SAFETY: an issue is recorded from whichever task runs it, so no actor can hold the list; a Mutex owns it.
+                    let known = Mutex<[Bool]>([])
+                    let capture = Testing.IssueHandlingTrait.compactMapIssues { issue in
+                        known.withLock { $0.append(issue.isFailure) }
+                        return issue
+                    }
+                    try await capture.provideScope(for: try #require(Testing.Test.current), testCase: nil) {
+                        NeutralTest.Apple.Recorder().record(NeutralTest.Issue(kind: .system("known probe"), isKnown: true))
+                    }
+                    #expect(known.withLock { $0 } == [false])
+                }
+
+                #if os(Linux)
+                    @Test(.timeLimit(.minutes(1))) func `a recorded attachment is written by the test run with its name and bytes`() throws {
+                        let folder = FileManager.default.temporaryDirectory.appending(path: "attachments-\(UUID())")
+                        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+                        defer { try? FileManager.default.removeItem(at: folder) }
+                        let run = Process()
+                        run.executableURL = URL(filePath: CommandLine.arguments[0])
+                        run.arguments = [
+                            "--testing-library", "swift-testing", "--filter", "a neutral attachment keeps its name and exact bytes",
+                            "--attachments-path", folder.path,
+                        ]
+                        run.standardOutput = FileHandle.nullDevice
+                        run.standardError = FileHandle.nullDevice
+                        try run.run()
+                        run.waitUntilExit()
+                        #expect(run.terminationStatus == 0)
+                        let written = try Data(contentsOf: folder.appending(path: "probe.txt"))
+                        #expect(Array(written) == Array("h\u{E9}llo \u{FF}\u{0}".utf8))
+                    }
+                #endif
 
                 @Test func `a neutral attachment keeps its name and exact bytes`() {
                     let recorder = NeutralTest.Apple.Recorder()

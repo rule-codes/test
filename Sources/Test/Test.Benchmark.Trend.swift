@@ -25,23 +25,26 @@ extension Test.Benchmark.Trend {
         }
 
         let averaging = Sample.Averaging<Swift.Duration>.duration
-        let values = durations.map { averaging.project($0) }
+        var earlier: [Double] = []
+        earlier.reserveCapacity(n)
+        var s = 0.0
 
-        var s: Int = 0
-        values.indices.forEach { i in
-            values[values.index(after: i)...].forEach { later in
-                let diff = later - values[i]
-                if diff > 0 { s += 1 } else if diff < 0 { s -= 1 }
+        for duration in durations {
+            let value = averaging.project(duration)
+            for past in earlier {
+                if value > past { s += 1 } else if value < past { s -= 1 }
             }
+            earlier.append(value)
         }
 
-        let variance = Double(n * (n - 1) * (2 * n + 5)) / 18.0
+        let size = Double(n)
+        let variance = size * (size - 1) * (2 * size + 5) / 18
 
         let z =
             if s > 0 {
-                (Double(s) - 1.0) / variance.squareRoot()
+                (s - 1.0) / variance.squareRoot()
             } else if s < 0 {
-                (Double(s) + 1.0) / variance.squareRoot()
+                (s + 1.0) / variance.squareRoot()
             } else {
                 0.0
             }

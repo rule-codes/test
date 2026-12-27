@@ -48,6 +48,31 @@
                     }
                 }
 
+                @Test(
+                    arguments: [
+                        (Duration.zero, 1_000), (.seconds(-1), 1_000), (Duration(attoseconds: .min), 1_000), (.nanoseconds(1), 1_001),
+                        (.milliseconds(1_500), 1_500_001_000), (.seconds(20_000_000), 20_000_000_000_001_000),
+                        (Duration(attoseconds: Int128(UInt64.max - 1_000) * 1_000_000_000), .max),
+                        (Duration(attoseconds: Int128(UInt64.max - 999) * 1_000_000_000), .max),
+                        (Duration(attoseconds: Int128(UInt64.max) * 1_000_000_000 + 1_000_000_000), .max), (Duration(attoseconds: .max), .max),
+                    ] as [(Duration, UInt64)]
+                ) func `a deadline ends its limit after the start, at once without time and never past the end of the clock`(
+                    limit: Duration,
+                    end: UInt64
+                ) {
+                    let start = DispatchTime(uptimeNanoseconds: 1_000)
+                    #expect(NeutralTest.Apple.Deadline.moment(limit, after: start).uptimeNanoseconds == end)
+                }
+
+                @Test(.timeLimit(.minutes(1))) func `a deadline runs the test it is given`() async throws {
+                    try await confirmation { ran in
+                        try await NeutralTest.Apple.Deadline(limit: .seconds(60)).provideScope(
+                            for: try #require(Testing.Test.current),
+                            testCase: nil
+                        ) { ran() }
+                    }
+                }
+
                 @Test(.deadline(.seconds(60))) func `a test under a deadline it keeps passes`() {
                     #expect(Bool(true))
                 }

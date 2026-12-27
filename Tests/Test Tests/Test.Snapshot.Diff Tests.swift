@@ -131,3 +131,29 @@ extension Test::Test.Snapshot.Diff.`Diff Tests`.`Edge Case` {
         #expect(added == 3)
     }
 }
+
+extension Test::Test.Snapshot.Diff.`Diff Tests`.Unit {
+    @Test
+    func `equal lines have no difference to show`() {
+        #expect(SUT.Snapshot.Diff.styled(["a", "b"], ["a", "b"]).segments.isEmpty)
+    }
+
+    @Test
+    func `changes far apart are shown as parts of their own, each on its own lines`() {
+        let old = (1...9).map { "\($0)" }
+        var new = old
+        (new[0], new[8]) = ("first", "last")
+        #expect(
+            SUT.Snapshot.Diff.styled(old, new, contextLines: 1).plain == """
+                @@ -1,2 +1,2 @@
+                -1
+                +first
+                 2
+                @@ -8,2 +8,2 @@
+                 8
+                -9
+                +last
+                """
+        )
+    }
+}

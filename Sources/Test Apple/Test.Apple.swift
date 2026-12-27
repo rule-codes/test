@@ -14,12 +14,16 @@
     }
 
     extension Test.Apple {
-        public static func source(_ source: Source.Location) -> Testing.SourceLocation {
-            .init(
+        public static func source(_ source: Source.Location) -> Testing.SourceLocation? {
+            guard source.file.id.utf8.contains(UInt8(ascii: "/")),
+                let line = Int(exactly: source.line.underlying), line > 0,
+                let column = Int(exactly: source.column), column > 0
+            else { return nil }
+            return Testing.SourceLocation(
                 fileID: source.file.id,
                 filePath: source.file.path?.string ?? source.file.id,
-                line: Int(source.line.underlying),
-                column: Int(clamping: source.column)
+                line: line,
+                column: column
             )
         }
     }

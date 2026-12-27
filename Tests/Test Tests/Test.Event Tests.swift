@@ -77,8 +77,7 @@ extension Test::Test.Event.`Event Tests`.Unit {
     func `expectationChecked kind`() {
         let expectation = SUT.Expectation(
             id: 1,
-            expression: .init(id: 1, code: "true", sourceLocation: .stub()),
-            isPassing: true
+            expression: .init(id: 1, code: "true", sourceLocation: .stub())
         )
         let event = SUT.Event(kind: .expectationChecked, expectation: expectation)
         #expect(event.expectation?.isPassing == true)
@@ -176,8 +175,7 @@ extension Test::Test.Event.`Event Tests`.`Edge Case` {
     func `codable round-trip for expectationChecked kind`() throws {
         let expectation = SUT.Expectation(
             id: 1,
-            expression: .init(id: 1, code: "x == 42", sourceLocation: .stub()),
-            isPassing: true
+            expression: .init(id: 1, code: "x == 42", sourceLocation: .stub())
         )
         let original = SUT.Event(kind: .expectationChecked, expectation: expectation)
         let data = try JSONEncoder().encode(original)
@@ -269,5 +267,54 @@ extension Test::Test.Event.`Event Tests`.Unit {
         #expect(parent.parent == nil)
         #expect(parent.identifier != child.identifier)
         #expect(parent.identifier.description.count == 36)
+    }
+}
+
+extension Test::Test.Event.`Event Tests`.Unit {
+    @Test
+    func `an identifier is written as lowercase hexadecimal in five groups`() {
+        let identifier = SUT.Event.Identifier(high: 0x0123_4567_89AB_CDEF, low: 0xFEDC_BA98_7654_3210)
+        #expect(identifier.description == "01234567-89ab-cdef-fedc-ba9876543210")
+    }
+}
+
+extension Test::Test.Event.`Event Tests`.Unit {
+    @Test
+    func `an event describes every part it has, in order`() {
+        let event = SUT.Event(
+            id: SUT.ID.stub("adds", suite: "Sum"),
+            kind: .case.ended,
+            monotonic: .seconds(2),
+            elapsed: .seconds(1),
+            result: .failed,
+            case: SUT.Case(id: 5, arguments: "(x: 5)"),
+            reason: "a reason",
+            expectation: SUT.Expectation(
+                id: 1,
+                expression: .init(id: 1, code: "x == 42", sourceLocation: .stub()),
+                failure: .init(message: "mismatch")
+            ),
+            issue: SUT.Issue(kind: .knownIssueNotRecorded),
+            payload: "data"
+        )
+        #expect(
+            event.description == """
+                Event(TestModule.Sum.adds, case:5, caseEnded, failed, (x: 5), a reason, failed, Known issue was not recorded, \
+                payload:data, monotonic:2.0 seconds, @1.0 seconds)
+                """
+        )
+    }
+
+    @Test
+    func `an event with only a kind describes that kind, and a passing expectation as passed`() {
+        #expect(SUT.Event(kind: .run.started).description == "Event(runStarted)")
+        let passing = SUT.Expectation(id: 1, expression: .init(id: 1, code: "true", sourceLocation: .stub()))
+        #expect(SUT.Event(kind: .expectationChecked, expectation: passing).description == "Event(expectationChecked, passed)")
+    }
+
+    @Test(arguments: [(64, false), (65, true)])
+    func `a payload is described up to 64 characters`(length: Int, isCut: Bool) {
+        let event = SUT.Event(kind: .run.started, payload: String(repeating: "a", count: length))
+        #expect(event.description == "Event(runStarted, payload:" + String(repeating: "a", count: 64) + (isCut ? "…)" : ")"))
     }
 }

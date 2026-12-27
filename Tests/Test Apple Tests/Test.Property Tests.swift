@@ -60,5 +60,30 @@
             }
             #expect(issues.isEmpty)
         }
+
+        @Test(.timeLimit(.minutes(1)))
+        func `a known issue in the body is passed on and falsifies nothing`() async throws {
+            let issues = try await recorded {
+                await Test::Test.Property(count: 1, seed: 7).expect(.integer(in: 0...99)) { _ in
+                    withKnownIssue { Testing.Issue.record("careful") }
+                }
+            }
+            #expect(issues == ["careful"])
+        }
+
+        #if os(macOS) || os(Linux) || os(Windows)
+            @Test(.timeLimit(.minutes(1)))
+            func `a property expected outside a test is one issue and runs no body`() async throws {
+                await withKnownIssue {
+                    await #expect(processExitsWith: .success) {
+                        await Task.detached {
+                            await Test::Test.Property(seed: 7).expect(.integer(in: 0...99)) { _ in fatalError("the body ran") }
+                        }.value
+                    }
+                } matching: { issue in
+                    issue.comments.map(\.rawValue).contains { $0.contains("a property is expected inside a test") }
+                }
+            }
+        #endif
     }
 #endif

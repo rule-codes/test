@@ -346,3 +346,68 @@ extension Test::Test.Benchmark.Complexity.`Complexity Tests`.`Edge Case` {
         #expect(try #require(evidence.candidates.first).effectiveExponent == 0)
     }
 }
+
+extension Test::Test.Benchmark.Complexity.`Complexity Tests`.`Edge Case` {
+    @Test(arguments: [1, 2])
+    func `the evidence keeps each duration as it was measured, up to the longest`(distinct: Int) {
+        let longest = Swift.Duration(attoseconds: .max)
+        let points = [(size: 1, metric: Swift.Duration(attoseconds: 1_000_000_000_000_000_001)), (size: distinct, metric: longest)]
+        let evidence = SUT.Benchmark.Complexity.evidence(from: points, classes: [.linear])
+        #expect(evidence.points.map(\.metric) == points.map(\.metric))
+        #expect(evidence.candidates.count == distinct - 1)
+    }
+
+    @Test
+    func `three durations are the fewest that have a trend`() {
+        #expect(SUT.Benchmark.Trend(mannKendall: [.seconds(1), .seconds(2)]).z == 0)
+        #expect(SUT.Benchmark.Trend(mannKendall: [.seconds(1), .seconds(2), .seconds(3)]).z == 2 / (66.0 / 18).squareRoot())
+    }
+
+    @Test(arguments: [3, 4, 10, 301])
+    func `a trend is the Mann-Kendall statistic of all pairs`(count: Int) {
+        let values = (0..<count).map { ($0 * 7_919 + 3) % 1_009 }
+        var sum = 0
+        for (index, value) in values.enumerated() {
+            for later in values.dropFirst(index + 1) { sum += (later - value).signum() }
+        }
+        let variance = Double(count * (count - 1) * (2 * count + 5)) / 18
+        let expected = Double(sum - sum.signum()) / variance.squareRoot()
+        #expect(SUT.Benchmark.Trend(mannKendall: values.map { .seconds($0) }).z == expected)
+    }
+}
+
+extension Test::Test.Benchmark.Complexity.Class.`Class Tests`.Unit {
+    @Test(
+        arguments: [
+            (.constant, 1), (.logarithmic, 4), (.squareRoot, 4), (.linear, 16), (.linearithmic, 64), (.quadratic, 256), (.cubic, 4_096),
+            (.exponential, 65_536),
+        ] as [(Test::Test.Benchmark.Complexity.Class, Double)]
+    )
+    func `each class grows by its own function of the size`(growth: Test::Test.Benchmark.Complexity.Class, value: Double) {
+        #expect(growth.transform(16) == value)
+    }
+}
+
+extension Test::Test.Benchmark.Complexity.`Complexity Tests`.Unit {
+    @Test
+    func `the variation is the sample deviation over the mean`() {
+        let evidence = SUT.Benchmark.Complexity.evidence(
+            from: [(size: 1, metric: .seconds(2)), (size: 2, metric: .seconds(4)), (size: 3, metric: .seconds(6))],
+            classes: []
+        )
+        #expect(evidence.metricCV == 0.5)
+    }
+
+    @Test(
+        arguments: [
+            ([1, 2, 3, 4, 5], .increasing), ([5, 4, 3, 2, 1], .decreasing), ([1, 2, 2, 1], .none), ([1, 2, 3], .none), ([3, 2, 1], .none),
+            ([1, 2], .none),
+        ] as [([Int], Test::Test.Benchmark.Trend.Interpretation)]
+    )
+    func `a trend is called rising or falling only beyond 95 percent confidence`(
+        seconds: [Int],
+        interpretation: Test::Test.Benchmark.Trend.Interpretation
+    ) {
+        #expect(SUT.Benchmark.Trend(mannKendall: seconds.map { .seconds($0) }).interpretation == interpretation)
+    }
+}

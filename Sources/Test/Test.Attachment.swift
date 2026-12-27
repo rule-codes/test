@@ -36,26 +36,19 @@ extension Test {
 #if !hasFeature(Embedded)
     extension Test.Attachment: Codable {
 
-        private enum CodingKeys: Swift::String, Swift::CodingKey {
-            case name, bytes, contentType
+        private struct Coded: Codable {
+            let name: Swift::String
+            let bytes: [UInt8]
+            let contentType: IETF.RFC.`6838`.MediaType?
         }
 
         public init(from decoder: any Swift::Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
-            self.name = try container.decode(Swift::String.self, forKey: .name)
-            let raw = try container.decode([UInt8].self, forKey: .bytes)
-            self.bytes = raw.map(Byte.init(bitPattern:))
-            self.contentType = try container.decodeIfPresent(
-                IETF.RFC.`6838`.MediaType.self,
-                forKey: .contentType
-            )
+            let coded = try Coded(from: decoder)
+            self.init(name: coded.name, bytes: coded.bytes, contentType: coded.contentType)
         }
 
         public func encode(to encoder: any Swift::Encoder) throws {
-            var container = encoder.container(keyedBy: CodingKeys.self)
-            try container.encode(name, forKey: .name)
-            try container.encode(bytes.map(\.bitPattern), forKey: .bytes)
-            try container.encodeIfPresent(contentType, forKey: .contentType)
+            try Coded(name: name, bytes: bytes.map(\.bitPattern), contentType: contentType).encode(to: encoder)
         }
     }
 #endif

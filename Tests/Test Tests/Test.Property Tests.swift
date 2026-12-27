@@ -111,5 +111,16 @@
             #expect(seed == 5)
             #expect(run == 1)
         }
+
+        @Test(.timeLimit(.minutes(1)))
+        func `a value that cannot be drawn fails an asynchronous check too, and says which value and seed`() async throws {
+            let nothing = Arbitrary<Int>.integer(in: 0...9).filter(attempts: 3) { _ in false }
+            let found = try await #require(throws: SUT.Property.Failure<Int, TooLarge>.self) {
+                try await SUT.Property(seed: 5).check(nothing) { value async throws(TooLarge) in try bounded(value) }
+            }
+            #expect(found == .undrawable(.exhausted(attempts: 3), seed: 5, run: 1))
+            #expect(found.description.hasPrefix("no value 1 could be drawn from seed 5: "))
+            #expect(found.description.hasSuffix("; replay with Test.Property(seed: 5)"))
+        }
     }
 #endif

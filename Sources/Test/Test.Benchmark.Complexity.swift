@@ -15,7 +15,7 @@ extension Test.Benchmark.Complexity {
         let averaging = Sample.Averaging<Swift.Duration>.duration
 
         let valid = points.lazy
-            .map { (size: $0.size, seconds: averaging.project($0.metric)) }
+            .map { (size: $0.size, metric: $0.metric, seconds: averaging.project($0.metric)) }
             .filter { $0.size > 0 && $0.seconds > 0 }
             .sorted { $0.size < $1.size }
 
@@ -39,7 +39,7 @@ extension Test.Benchmark.Complexity {
                 candidates: [],
                 growthRatios: [],
                 monotonicity: Test.Benchmark.Trend(z: 0, interpretation: .none),
-                points: valid.map { (size: $0.size, metric: Swift.Duration.seconds($0.seconds)) },
+                points: valid.map { (size: $0.size, metric: $0.metric) },
                 metricCV: .infinity
             )
         }
@@ -58,12 +58,9 @@ extension Test.Benchmark.Complexity {
 
             var logSizesForExp: [Double] = []
             var logTransformsForExp: [Double] = []
-            for i in valid.indices {
-                let t = transformed[i]
-                if t > 0 {
-                    logSizesForExp.append(logX[i])
-                    logTransformsForExp.append(Double.math.log2(t))
-                }
+            for (logSize, value) in zip(logX, transformed) where value > 0 {
+                logSizesForExp.append(logSize)
+                logTransformsForExp.append(Double.math.log2(value))
             }
             let effectiveExp: Double
             if logTransformsForExp.count >= 2 {
@@ -82,35 +79,23 @@ extension Test.Benchmark.Complexity {
         }
         candidates.sort { $0.regression.rSquared > $1.regression.rSquared }
 
-        var growthRatios: [Double] = []
-        for i in 1..<valid.count where valid[i - 1].seconds > 0 {
-            growthRatios.append(valid[i].seconds / valid[i - 1].seconds)
-        }
+        let growthRatios = zip(seconds, seconds.dropFirst()).map { $1 / $0 }
 
-        let durations = valid.map { Swift.Duration.seconds($0.seconds) }
+        let durations = valid.map { $0.metric }
         let monotonicity = Test.Benchmark.Trend(mannKendall: durations)
 
-        let metricCV: Double
-        do {
-            let mean = seconds.reduce(0, +) / Double(seconds.count)
-            if mean > 0 {
-
-                let variance =
-                    seconds.reduce(0.0) { $0 + ($1 - mean) * ($1 - mean) }
-                    / Double(seconds.dropLast().count)
-                metricCV = variance.squareRoot() / mean
-            } else {
-                metricCV = .infinity
-            }
-        }
+        let mean = seconds.reduce(0, +) / Double(seconds.count)
+        let variance =
+            seconds.reduce(0.0) { $0 + ($1 - mean) * ($1 - mean) }
+            / Double(seconds.dropLast().count)
 
         return Evidence(
             exponent: exponent,
             candidates: candidates,
             growthRatios: growthRatios,
             monotonicity: monotonicity,
-            points: valid.map { (size: $0.size, metric: Swift.Duration.seconds($0.seconds)) },
-            metricCV: metricCV
+            points: valid.map { (size: $0.size, metric: $0.metric) },
+            metricCV: variance.squareRoot() / mean
         )
     }
 

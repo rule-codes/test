@@ -40,7 +40,7 @@ extension Test.Event.Identifier: CustomStringConvertible {
                     result.append("-")
                 }
                 let nibble = UInt8(truncatingIfNeeded: (word >> UInt64(shift)) & 0xF)
-                result.unicodeScalars.append(Unicode.Scalar(nibble < 10 ? UInt8(48) + nibble : UInt8(87) + nibble))
+                result.unicodeScalars.append(Unicode.Scalar(nibble < 10 ? UInt8(48) &+ nibble : UInt8(87) &+ nibble))
                 index += 1
                 shift -= 4
             }

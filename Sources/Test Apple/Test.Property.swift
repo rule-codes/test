@@ -5,13 +5,17 @@
     public import Testing
 
     extension Test::Test.Property {
+        private static func report(_ text: Swift.String, at sourceLocation: Testing.SourceLocation) {
+            Testing.Issue.record(Testing.Comment(rawValue: text), sourceLocation: sourceLocation)
+        }
+
         public func expect<Value: Sendable, Reason: Swift.Error>(
             _ arbitrary: Arbitrary<Value>,
             sourceLocation: Testing.SourceLocation = #_sourceLocation,
             _ body: @Sendable (Value) async throws(Reason) -> Void
         ) async {
             guard let test = Testing.Test.current else {
-                Testing.Issue.record("a property is expected inside a test", sourceLocation: sourceLocation)
+                Self.report("a property is expected inside a test", at: sourceLocation)
                 return
             }
             let testCase = Testing.Test.Case.current
@@ -33,7 +37,7 @@
                     guard issues.isEmpty else { throw Expectations(issues: issues) }
                 }
             } catch {
-                Testing.Issue.record(Testing.Comment(rawValue: error.description), sourceLocation: sourceLocation)
+                Self.report(error.description, at: sourceLocation)
             }
         }
     }

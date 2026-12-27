@@ -1,0 +1,135 @@
+[
+  {
+    "place": "Sources/Test Apple/Test.Apple.Deadline.swift moment unseen",
+    "digest": "c38797ad4a7e8d9b-80edf82508de03db",
+    "claim": "safe",
+    "reason": "DispatchTime(uptimeNanoseconds:) takes every UInt64. moment is the sum of start.uptimeNanoseconds and nanoseconds, and the line returns .distantFuture instead where addingReportingOverflow says that the sum did not fit.",
+    "writer": 10127
+  },
+  {
+    "place": "Sources/Test Apple/Test.Apple.Deadline.swift limited unseen",
+    "digest": "6c4f41a92adffa6c-ee435d2d80dbbf25",
+    "claim": "safe",
+    "reason": "Making a DispatchWorkItem only stores the closure written here, with the default quality of service and no flags; it runs nothing. The fatalError inside the closure is a place of its own.",
+    "writer": 10127
+  },
+  {
+    "place": "Sources/Test Apple/Test.Apple.Deadline.swift limited fatal",
+    "digest": "ee01930aaec778cb-ee435d2d80dbbf25",
+    "claim": "precondition",
+    "reason": "A block of Dispatch is () -> Void: it can neither throw nor return an answer. Work that outlasts the limit it is given may hold its thread, which ignores cancellation, so stopping the process is what a deadline promises. The test 'work that outlasts its deadline stops the process, although its thread is blocked' holds it.",
+    "writer": 10127
+  },
+  {
+    "place": "Sources/Test Apple/Test.Apple.Deadline.swift limited unseen",
+    "digest": "181045f9f019f169-ee435d2d80dbbf25",
+    "claim": "safe",
+    "reason": "DispatchQueue.global() is called with its default argument, quality of service .default, for which the system always has a queue.",
+    "writer": 10127
+  },
+  {
+    "place": "Sources/Test Apple/Test.Apple.Deadline.swift limited unseen",
+    "digest": "60d88badfe03ba6f-ee435d2d80dbbf25",
+    "claim": "safe",
+    "reason": "asyncAfter takes every DispatchTime, a past one as now and .distantFuture as never. The time comes from moment(_:after:), which returns the start, a time after it or .distantFuture, and stop is made in the line above and handed over once.",
+    "writer": 10127
+  },
+  {
+    "place": "Sources/Test Apple/Test.Apple.Deadline.swift limited unseen",
+    "digest": "206295ad485dae84-ee435d2d80dbbf25",
+    "claim": "safe",
+    "reason": "DispatchTime.now() takes no argument and reads the clock. Its result goes only to moment(_:after:), which adds to it with addingReportingOverflow.",
+    "writer": 10127
+  },
+  {
+    "place": "Sources/Test Apple/Test.Apple.Deadline.swift limited unseen",
+    "digest": "d35cb02f98a70bf1-ee435d2d80dbbf25",
+    "claim": "safe",
+    "reason": "cancel() is allowed at any moment of a DispatchWorkItem's life, also when it has run. stop is the item that `let stop = DispatchWorkItem` makes in this function, and it is cancelled once, in the defer.",
+    "writer": 10127
+  },
+  {
+    "place": "Sources/Test Apple/Test.Apple.Deadline.swift provideScope call",
+    "digest": "0b2d93cb859319e9-a636a770dbb2f0e0",
+    "claim": "precondition",
+    "reason": "Testing.TestScoping fixes provideScope(for:testCase:performing:), and it calls a test that may hold its thread, so no error thrown here can end it. A test that outlasts the limit its author gave with .deadline(_:) stops the process; that is what the trait is for, and the test 'work that outlasts its deadline stops the process, although its thread is blocked' holds it.",
+    "writer": 10127
+  },
+  {
+    "place": "Sources/Test Apple/Test.Apple.Recorder.swift record unseen",
+    "digest": "5b9fd5bd44c625a5-199d6c3b0d4114c8",
+    "claim": "safe",
+    "reason": "Issue.record takes every comment, severity and source location. comment comes from comment(for:unplaced:), severity from the switch in Test.Apple.severity(_:), and location from Test.Apple.source(_:), which answers nil for a place that Testing cannot hold, or from Test.Apple.adapter.",
+    "writer": 10127
+  },
+  {
+    "place": "Sources/Test Apple/Test.Apple.Recorder.swift record unseen",
+    "digest": "d829498661e9da34-199d6c3b0d4114c8",
+    "claim": "safe",
+    "reason": "withKnownIssue takes every comment and source location, both described at `let comment` and `let location`, and record, which records exactly one issue and does not throw, so the known issue is always found.",
+    "writer": 10127
+  },
+  {
+    "place": "Sources/Test Apple/Test.Apple.Recorder.swift record unseen",
+    "digest": "7b598e2b0b42f793-9baf02af727d349f",
+    "claim": "safe",
+    "reason": "Attachment.record takes every attachment and source location. attachment(for:) makes the attachment from an array of bytes and a name, and the location is one that Test.Apple.source(_:) could hold, or Test.Apple.adapter.",
+    "writer": 10127
+  },
+  {
+    "place": "Sources/Test Apple/Test.Apple.Recorder.swift comment unseen",
+    "digest": "31518131422b8c85-f2c79dde5c3486cd",
+    "claim": "safe",
+    "reason": "Comment(rawValue:) stores the String it is given and takes every one. text is made in this function from the issue's kind, its context and its place.",
+    "writer": 10127
+  },
+  {
+    "place": "Sources/Test Apple/Test.Apple.Recorder.swift attachment unseen",
+    "digest": "93b1cc382903bef8-0adfc877e39ad13a",
+    "claim": "safe",
+    "reason": "Attachment.init stores an attachable value, a name and a source location, and takes every one. The value is the [UInt8] that attachment.bytes.map makes, and the location is one that Test.Apple.source(_:) could hold, or Test.Apple.adapter.",
+    "writer": 10127
+  },
+  {
+    "place": "Sources/Test Apple/Test.Apple.swift source unseen",
+    "digest": "0053854d2cedff98",
+    "claim": "safe",
+    "reason": "SourceLocation.init needs a file id with a slash, a line of at least 1 and a column of at least 1. The guard before it holds all three, `contains(UInt8(ascii: \"/\"))`, `line > 0` and `column > 0`, and returns nil otherwise. It takes every file path.",
+    "writer": 10127
+  },
+  {
+    "place": "Sources/Test Apple/Test.Property.swift report unseen",
+    "digest": "1aa00feae6a6e1a3-0650a4a79909c3c6",
+    "claim": "safe",
+    "reason": "Issue.record takes every comment and source location. The comment is made here from text, and sourceLocation is a value that Testing's own initializer has already accepted, handed on as expect(_:sourceLocation:_:) got it.",
+    "writer": 10127
+  },
+  {
+    "place": "Sources/Test Apple/Test.Property.swift report unseen",
+    "digest": "e9a9448ea991a85e-0650a4a79909c3c6",
+    "claim": "safe",
+    "reason": "Comment(rawValue:) stores the String it is given and takes every one. text is what the two calls of report(_:at:) in expect(_:sourceLocation:_:) hand over: a literal and the description of a failure.",
+    "writer": 10127
+  },
+  {
+    "place": "Sources/Test Apple/Test.Property.swift expect unseen",
+    "digest": "0bcf44cdd7aa56bb-9a44775b5953719e",
+    "claim": "safe",
+    "reason": "compactMapIssues stores the closure written here and runs nothing. The closure answers the issue it got or nil, and either is allowed.",
+    "writer": 10127
+  },
+  {
+    "place": "Sources/Test Apple/Test.Property.swift expect unseen",
+    "digest": "519f66a3f08d9051-9a44775b5953719e",
+    "claim": "safe",
+    "reason": "provideScope runs the closure with the issue handler in place and throws what the closure throws, which the catch below takes. It takes every test and case; test is the current one, which `guard let test = Testing.Test.current` holds, and testCase may be nil.",
+    "writer": 10127
+  },
+  {
+    "place": "Sources/Test/Test.Expectation.swift init unseen",
+    "digest": "f41060b12f25829e-c402c7e9becafb65",
+    "claim": "safe",
+    "reason": "dataCorrupted is a case of an enum and only stores its context, which is made of decoder.codingPath and one of the two literals of `coded.isPassing ?`.",
+    "writer": 10127
+  }
+]

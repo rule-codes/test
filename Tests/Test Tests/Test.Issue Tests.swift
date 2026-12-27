@@ -108,3 +108,35 @@ extension Test::Test.Issue.`Issue Tests`.`Edge Case` {
         #expect(decoded == original)
     }
 }
+
+extension Test::Test.Issue.`Issue Tests`.Unit {
+    @Test(
+        arguments: [
+            (.unconditional("lost"), "Unconditional failure: lost"),
+            (.expectationFailed(7), "Expectation failed (id: 7)"),
+            (.confirmationMiscounted(actual: 1, expected: 2), "Confirmation miscounted: expected 2, got 1"),
+            (.errorCaught(type: "IOError", description: "no file"), "Error caught (IOError): no file"),
+            (.timeLimitExceeded(limit: .seconds(3)), "Time limit exceeded: 3.0 seconds"),
+            (.knownIssueNotRecorded, "Known issue was not recorded"),
+            (.apiMisused("twice"), "API misuse: twice"),
+            (.system("full disk"), "System error: full disk"),
+        ] as [(Test::Test.Issue.Kind, String)]
+    )
+    func `each kind of issue describes what happened`(kind: Test::Test.Issue.Kind, text: String) {
+        #expect(kind.description == text)
+        #expect(Test::Test.Issue(kind: kind).description == text)
+    }
+
+    @Test
+    func `an issue describes its place, its severity, whether it is known and its context`() {
+        let location = Source.Location.stub(line: 4, column: 2)
+        let issue = Test::Test.Issue(
+            kind: .unconditional("lost"),
+            severity: .warning,
+            sourceLocation: location,
+            isKnown: true,
+            context: "while saving"
+        )
+        #expect(issue.description == "Unconditional failure: lost at \(location) (warning) (known): while saving")
+    }
+}

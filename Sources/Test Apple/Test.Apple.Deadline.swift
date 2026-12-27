@@ -14,23 +14,26 @@
     }
 
     extension Test::Test.Apple.Deadline {
+        static func moment(_ limit: Swift.Duration, after start: DispatchTime) -> DispatchTime {
+            guard limit > .zero else { return start }
+            guard let nanoseconds = UInt64(exactly: limit.attoseconds / 1_000_000_000) else { return .distantFuture }
+            let (moment, overflow) = start.uptimeNanoseconds.addingReportingOverflow(nanoseconds)
+            return overflow ? .distantFuture : DispatchTime(uptimeNanoseconds: moment)
+        }
+
         @concurrent
         static func limited<Failure: Swift.Error>(
             _ name: Swift.String,
             to limit: Swift.Duration,
             _ body: @Sendable @concurrent () async throws(Failure) -> Void
         ) async throws(Failure) {
-            let (seconds, attoseconds) = limit.components
-            let nanoseconds = Int(clamping: seconds) &* 1_000_000_000 &+ Int(attoseconds / 1_000_000_000)
-            let timer = DispatchSource.makeTimerSource(queue: .global())
-            timer.setEventHandler {
+            let stop = DispatchWorkItem {
                 // swift-linter:disable:next fatal error outside tests
                 // REASON: stopping the process is what a deadline is for: a blocked thread ignores cancellation, and only a trap ends the run and names the test.
                 fatalError("\(name) did not end within \(limit): the process is stopped here, so the run fails and reports what had started")
             }
-            timer.schedule(deadline: .now() + .nanoseconds(nanoseconds))
-            timer.resume()
-            defer { timer.cancel() }
+            DispatchQueue.global().asyncAfter(deadline: moment(limit, after: .now()), execute: stop)
+            defer { stop.cancel() }
             try await body()
         }
     }

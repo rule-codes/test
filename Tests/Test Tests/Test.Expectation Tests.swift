@@ -22,8 +22,7 @@ extension Test::Test.Expectation.`Expectation Tests`.Unit {
         )
         let expectation = SUT.Expectation(
             id: 1,
-            expression: expr,
-            isPassing: true
+            expression: expr
         )
         #expect(expectation.isPassing)
         #expect(!expectation.isFailing)
@@ -43,7 +42,6 @@ extension Test::Test.Expectation.`Expectation Tests`.Unit {
         let expectation = SUT.Expectation(
             id: 2,
             expression: expr,
-            isPassing: false,
             failure: failure
         )
         #expect(!expectation.isPassing)
@@ -82,8 +80,7 @@ extension Test::Test.Expectation.`Expectation Tests`.`Edge Case` {
     func `codable round-trip for passing`() throws {
         let original = SUT.Expectation(
             id: 1,
-            expression: .init(id: 1, code: "true", sourceLocation: .stub()),
-            isPassing: true
+            expression: .init(id: 1, code: "true", sourceLocation: .stub())
         )
         let data = try JSONEncoder().encode(original)
         let decoded = try JSONDecoder().decode(SUT.Expectation.self, from: data)
@@ -99,7 +96,6 @@ extension Test::Test.Expectation.`Expectation Tests`.`Edge Case` {
         let original = SUT.Expectation(
             id: 2,
             expression: .init(id: 1, code: "x == 42", sourceLocation: .stub()),
-            isPassing: false,
             failure: failure
         )
         let data = try JSONEncoder().encode(original)
@@ -113,7 +109,6 @@ extension Test::Test.Expectation.`Expectation Tests`.`Edge Case` {
         let expectation = SUT.Expectation(
             id: 7,
             expression: SUT.Expression(id: 1, code: "x == 42", sourceLocation: .stub()),
-            isPassing: isPassing,
             failure: isPassing ? nil : SUT.Expectation.Failure(message: "Expected 42, got 0")
         )
         return try #require(
@@ -134,7 +129,8 @@ extension Test::Test.Expectation.`Expectation Tests`.`Edge Case` {
         var object = try Self.encoded(isPassing: false)
         object["isPassing"] = true
         let data = try JSONSerialization.data(withJSONObject: object)
-        #expect(throws: DecodingError.self) { try JSONDecoder().decode(SUT.Expectation.self, from: data) }
+        let error = try #require(throws: DecodingError.self) { try JSONDecoder().decode(SUT.Expectation.self, from: data) }
+        #expect("\(error)".contains("Passing expectation must not have a failure"))
     }
 
     @Test
@@ -142,7 +138,8 @@ extension Test::Test.Expectation.`Expectation Tests`.`Edge Case` {
         var object = try Self.encoded(isPassing: true)
         object["isPassing"] = false
         let data = try JSONSerialization.data(withJSONObject: object)
-        #expect(throws: DecodingError.self) { try JSONDecoder().decode(SUT.Expectation.self, from: data) }
+        let error = try #require(throws: DecodingError.self) { try JSONDecoder().decode(SUT.Expectation.self, from: data) }
+        #expect("\(error)".contains("Failing expectation must have a failure reason"))
     }
 }
 
@@ -150,8 +147,8 @@ extension Test::Test.Expectation.`Expectation Tests`.Unit {
     @Test
     func `an expectation describes its outcome, its code and the reason it failed`() {
         let expression = SUT.Expression(id: 1, code: "x == 42", sourceLocation: .stub())
-        let passing = SUT.Expectation(id: 1, expression: expression, isPassing: true)
-        let failing = SUT.Expectation(id: 2, expression: expression, isPassing: false, failure: .init(message: "mismatch"))
+        let passing = SUT.Expectation(id: 1, expression: expression)
+        let failing = SUT.Expectation(id: 2, expression: expression, failure: .init(message: "mismatch"))
         #expect("\(passing)" == "✓ x == 42")
         #expect("\(failing)" == "✗ x == 42: mismatch")
     }

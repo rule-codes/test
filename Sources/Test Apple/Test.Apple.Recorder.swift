@@ -20,49 +20,54 @@
             public init(
                 fileID: Swift::String = #fileID,
                 filePath: Path = #filePath,
-                line: Int = #line,
-                column: Int = #column
+                line: Text.Line.Number = #line,
+                column: Text.Line.Column = #column
             ) {
-                self.init(source: Source.Location(fileID: fileID, filePath: filePath, line: Text.Line.Number(UInt(line)), column: Text.Line.Column(_unchecked: Cardinal(UInt(column)))))
+                self.init(source: Source.Location(fileID: fileID, filePath: filePath, line: line, column: column))
             }
         }
     }
 
     extension Test.Apple.Recorder {
         public func record(_ issue: Test.Issue) {
-            let comment = comment(for: issue)
-            let location = Test.Apple.source(issue.sourceLocation ?? source)
+            let place = issue.sourceLocation ?? source
+            let known = Test.Apple.source(place)
+            let location = known ?? Test.Apple.adapter
+            let comment = comment(for: issue, unplaced: known == nil ? place : nil)
             let severity = Test.Apple.severity(issue.severity)
+            let record = { _ = Testing.Issue.record(comment, severity: severity, sourceLocation: location) }
             if issue.isKnown {
-                Testing.withKnownIssue(comment, sourceLocation: location) {
-                    Testing.Issue.record(comment, severity: severity, sourceLocation: location)
-                }
+                Testing.withKnownIssue(comment, sourceLocation: location) { record() }
             } else {
-                Testing.Issue.record(comment, severity: severity, sourceLocation: location)
+                record()
             }
         }
 
         public func record(_ attachment: Test.Attachment) {
-            Testing.Attachment.record(self.attachment(for: attachment), sourceLocation: Test.Apple.source(source))
+            Testing.Attachment.record(self.attachment(for: attachment), sourceLocation: Test.Apple.source(source) ?? Test.Apple.adapter)
         }
 
-        func comment(for issue: Test.Issue) -> Testing.Comment? {
-            let headline: Swift::String
-            switch issue.kind {
-            case .unconditional(let text): headline = text.plain
-            default: headline = "\(issue.kind)"
+        func comment(for issue: Test.Issue, unplaced place: Source.Location? = nil) -> Testing.Comment? {
+            var text =
+                switch issue.kind {
+                case .unconditional(let text): text.plain
+                default: "\(issue.kind)"
+                }
+            if let context = issue.context {
+                text = text.isEmpty ? context.plain : "\(text): \(context.plain)"
             }
-            guard let context = issue.context else {
-                return headline.isEmpty ? nil : Testing.Comment(rawValue: headline)
+            if let place {
+                let site = "at \(place.file.id):\(place.position)"
+                text = text.isEmpty ? site : "\(text) \(site)"
             }
-            return Testing.Comment(rawValue: headline.isEmpty ? context.plain : "\(headline): \(context.plain)")
+            return text.isEmpty ? nil : Testing.Comment(rawValue: text)
         }
 
         func attachment(for attachment: Test.Attachment) -> Testing.Attachment<[UInt8]> {
             Testing.Attachment(
                 attachment.bytes.map { $0.bitPattern },
                 named: attachment.name,
-                sourceLocation: Test.Apple.source(source)
+                sourceLocation: Test.Apple.source(source) ?? Test.Apple.adapter
             )
         }
     }
