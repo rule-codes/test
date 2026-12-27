@@ -21,8 +21,14 @@ let package = Package(
             targets: ["Test Standard Library Integration"]
         ),
         .library(name: "Test Apple", targets: ["Test Apple"]),
+        .library(name: "Test Differential", targets: ["Test Differential"]),
     ],
     traits: [
+        .trait(
+            name: "Differential",
+            description:
+                "With Property, Test Differential: inputs from a seed that cross every block boundary, and the digests of OpenSSL's libcrypto, loaded at run time, to compare with."
+        ),
         .trait(
             name: "Property",
             description:
@@ -36,6 +42,11 @@ let package = Package(
     dependencies: [
         .package(url: "https://github.com/rule-codes/arbitrary", branch: "main"),
         .package(url: "https://github.com/rule-codes/random", branch: "main"),
+        .package(
+            url: "https://github.com/rule-codes/posix",
+            branch: "main",
+            traits: [.trait(name: "Loader", condition: .when(traits: ["Differential"]))]
+        ),
         .package(
             url: "https://github.com/rule-codes/cardinal",
             branch: "main"
@@ -149,6 +160,30 @@ let package = Package(
                     package: "source"
                 ),
                 .product(name: "Arbitrary", package: "arbitrary", condition: .when(traits: ["Property"])),
+            ]
+        ),
+        .target(
+            name: "Test Differential",
+            dependencies: [
+                .target(name: "Test"),
+                .product(name: "Arbitrary", package: "arbitrary", condition: .when(traits: ["Differential"])),
+                .product(name: "Byte", package: "byte", condition: .when(traits: ["Differential"])),
+                .product(name: "Cardinal", package: "cardinal", condition: .when(traits: ["Differential"])),
+                .product(name: "Random", package: "random", condition: .when(traits: ["Differential"])),
+                .product(
+                    name: "POSIX Loader",
+                    package: "posix",
+                    condition: .when(platforms: [.linux], traits: ["Differential"])
+                ),
+            ]
+        ),
+        .testTarget(
+            name: "Test Differential Tests",
+            dependencies: [
+                .target(name: "Test"),
+                .target(name: "Test Differential"),
+                .product(name: "Arbitrary", package: "arbitrary", condition: .when(traits: ["Differential"])),
+                .product(name: "Byte", package: "byte", condition: .when(traits: ["Differential"])),
             ]
         ),
     ],

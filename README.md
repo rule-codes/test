@@ -12,6 +12,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `.product(name: "Test", package: "test")`
 - `.product(name: "Test Standard Library Integration", package: "test")`
 - `.product(name: "Test Apple", package: "test")`
+- `.product(name: "Test Differential", package: "test")`
 
 Module `Either` here has the same name as the one of pointfreeco/swift-prelude; to use both, write:
 
@@ -40,9 +41,11 @@ Module `Tagged` here has the same name as the one of pointfreeco/swift-tagged; t
 - `Test` (library)
 - `Test Standard Library Integration` (library)
 - `Test Apple` (library)
+- `Test Differential` (library)
 
 ## Traits
 
+- `Differential`
 - `Property`
 - `Text`
 
