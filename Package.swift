@@ -27,7 +27,7 @@ let package = Package(
         .trait(
             name: "Differential",
             description:
-                "With Property, Test Differential: inputs from a seed that cross every block boundary, and the digests of OpenSSL's libcrypto, loaded at run time, to compare with."
+                "With Property, Test Differential: inputs from a seed that cross every block boundary, and what OpenSSL's libcrypto and libxcrypt compute, loaded at run time, to compare with."
         ),
         .trait(
             name: "Property",

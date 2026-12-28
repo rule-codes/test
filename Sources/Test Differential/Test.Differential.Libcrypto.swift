@@ -1,7 +1,6 @@
 #if Differential && Property
     #if os(Linux)
         public import Byte
-        internal import POSIX_Loader
         public import Test
 
         extension Test.Differential.Libcrypto {
@@ -21,13 +20,11 @@
                 private let algorithm: OpaquePointer
 
                 public init(_ algorithm: Algorithm) throws(Error) {
-                    let library = try unsafe Self.open()
-                    let digest = try unsafe Self.symbol("EVP_Digest", in: library)
-                    let named = try unsafe Self.symbol(algorithm.symbol, in: library)
+                    let library = try Loaded(Self.name)
                     // SAFETY: EVP_Digest has the signature of Digest in every release of libcrypto since 1.1.0.
-                    unsafe self.digest = unsafe unsafeBitCast(digest, to: Digest.self)
+                    unsafe self.digest = try unsafe library.function("EVP_Digest", as: Digest.self)
                     // SAFETY: each EVP_<name> takes nothing and answers a pointer to a static EVP_MD.
-                    let message = unsafe unsafeBitCast(named, to: Named.self)
+                    let message = try unsafe library.function(algorithm.symbol, as: Named.self)
                     guard let found = unsafe message() else { throw .unavailable(algorithm) }
                     unsafe self.algorithm = found
                 }
@@ -35,32 +32,7 @@
         }
 
         extension Test.Differential.Libcrypto {
-            private static func open() throws(Error) -> Loader.Library.Handle {
-                let opened: Loader.Library.Handle? = "libcrypto.so.3".withCString { name in
-                    do throws(Loader.Error) {
-                        return unsafe Optional(try unsafe POSIX.Loader.Library.open(path: name))
-                    } catch {
-                        return nil
-                    }
-                }
-                guard let opened = unsafe opened else { throw .missing }
-                return unsafe opened
-            }
-
-            private static func symbol(
-                _ name: Swift.String,
-                in library: Loader.Library.Handle
-            ) throws(Error) -> UnsafeRawPointer {
-                let found: UnsafeRawPointer? = name.withCString { pointer in
-                    do throws(Loader.Error) {
-                        return try unsafe ISO.`9945`.Loader.Symbol.lookup(name: pointer, handle: library.address)
-                    } catch {
-                        return nil
-                    }
-                }
-                guard let found = unsafe found else { throw .symbol(name) }
-                return unsafe found
-            }
+            static var name: Swift.String { "libcrypto.so.3" }
 
             public func callAsFunction(_ input: [Byte]) throws(Error) -> [Byte] {
                 var output = [UInt8](repeating: 0, count: 64)

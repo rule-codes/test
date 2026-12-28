@@ -18,6 +18,17 @@
         }
 
         @Test
+        func `the inputs of one length all have it`() throws {
+            var values: Set<[Byte]> = []
+            try Test::Test.Property(count: 100, seed: 1).check(Test::Test.Differential.inputs(length: 40)) {
+                (input: [Byte]) throws(Never) in
+                #expect(input.count == 40)
+                values.insert(input)
+            }
+            #expect(values.count == 100)
+        }
+
+        @Test
         func `a difference fails with the seed and the smallest input`() {
             #expect {
                 try Test::Test.Differential.check(Test::Test.Property(count: 100, seed: 7), block: 64) { input in
@@ -46,6 +57,61 @@
             func `libcrypto has each digest`(_ algorithm: Test::Test.Differential.Libcrypto.Algorithm) throws {
                 let digest = try Test::Test.Differential.Libcrypto(algorithm)
                 #expect(try !digest([]).isEmpty)
+            }
+
+            private static func bytes(_ hex: String) -> [Byte] {
+                stride(from: 0, to: hex.count, by: 2).map { offset in
+                    let start = hex.index(hex.startIndex, offsetBy: offset)
+                    let end = hex.index(start, offsetBy: 2)
+                    return Byte(bitPattern: UInt8(hex[start..<end], radix: 16) ?? 0)
+                }
+            }
+
+            @Test
+            func `libcrypto answers the X25519 keys of RFC 7748 section 6 point 1`() throws {
+                let x25519 = try Test::Test.Differential.Libcrypto.X25519()
+                let alice = Self.bytes("77076d0a7318a57d3c16c17251b26645df4c2f87ebc0992ab177fba51db92c2a")
+                let bob = Self.bytes("de9edb7d7b7dc1b4d35b61c2ece435373f8343c85b78674dadfc7e146f882b4f")
+                let shared = Self.bytes("4a5d9d5ba4ce2de1728e3bf480350f25e07e21c947d19e3376f09b3c1e161742")
+                #expect(
+                    try x25519.`public`(of: alice)
+                        == Self.bytes("8520f0098930a754748b7ddcb43ef75a0dbf3a0d26381af4eba4a98eaa9b4e6a")
+                )
+                #expect(try x25519.secret(of: alice, with: bob) == shared)
+                #expect(try x25519.secret(of: alice, with: [Byte](repeating: Byte(bitPattern: 0), count: 32)) == nil)
+            }
+
+            @Test(arguments: Test::Test.Differential.Libcrypto.Curve.Name.allCases)
+            func `libcrypto multiplies on each curve, and both sides agree`(_ name: Test::Test.Differential.Libcrypto.Curve.Name) throws {
+                let curve = try Test::Test.Differential.Libcrypto.Curve(name)
+                let first = [Byte](repeating: Byte(bitPattern: 0x11), count: name.length)
+                let second = [Byte](repeating: Byte(bitPattern: 0x22), count: name.length)
+                let one = try #require(try curve.`public`(of: first))
+                let other = try #require(try curve.`public`(of: second))
+                let shared = try #require(try curve.secret(of: first, with: other))
+                #expect(try curve.secret(of: second, with: one) == shared)
+                #expect(try curve.`public`(of: [Byte](repeating: Byte(bitPattern: 0), count: name.length)) == nil)
+                #expect(try curve.`public`(of: [Byte](repeating: Byte(bitPattern: 0xff), count: name.length)) == nil)
+                var off = other
+                let last = try #require(off.indices.last)
+                off[last] = Byte(bitPattern: off[last].bitPattern ^ 1)
+                #expect(try curve.secret(of: first, with: off) == nil)
+            }
+
+            @Test
+            func `libcrypto answers the first Blowfish vector of Eric Young`() throws {
+                let blowfish = try Test::Test.Differential.Libcrypto.Blowfish()
+                let zero = Self.bytes("0000000000000000")
+                let cipher = Self.bytes("4ef997456198dd78")
+                #expect(try blowfish.encrypted(zero, key: zero) == cipher)
+                #expect(try blowfish.decrypted(cipher, key: zero) == zero)
+            }
+
+            @Test
+            func `libxcrypt answers a bcrypt vector of Openwall`() throws {
+                let crypt = try Test::Test.Differential.Libxcrypt()
+                let hash = "$2a$05$CCCCCCCCCCCCCCCCCCCCC.E5YPO9kmyuRGyh0XouQYb4YMJKvyOeW"
+                #expect(try crypt(Self.bytes("552a55"), setting: String(hash.prefix(29))) == hash)
             }
         #endif
     }
