@@ -23,16 +23,20 @@
                     let library = try Loaded(Self.name)
                     // SAFETY: EVP_Digest has the signature of Digest in every release of libcrypto since 1.1.0.
                     unsafe self.digest = try unsafe library.function("EVP_Digest", as: Digest.self)
-                    // SAFETY: each EVP_<name> takes nothing and answers a pointer to a static EVP_MD.
-                    let message = try unsafe library.function(algorithm.symbol, as: Named.self)
-                    guard let found = unsafe message() else { throw .unavailable(algorithm) }
-                    unsafe self.algorithm = found
+                    unsafe self.algorithm = try unsafe Self.message(algorithm, in: library)
                 }
             }
         }
 
         extension Test.Differential.Libcrypto {
             static var name: Swift.String { "libcrypto.so.3" }
+
+            static func message(_ algorithm: Algorithm, in library: Test.Differential.Loaded) throws(Error) -> OpaquePointer {
+                // SAFETY: each EVP_<name> takes nothing and answers a pointer to a static EVP_MD.
+                let named = try unsafe library.function(algorithm.symbol, as: Named.self)
+                guard let found = unsafe named() else { throw .unavailable(algorithm) }
+                return unsafe found
+            }
 
             public func callAsFunction(_ input: [Byte]) throws(Error) -> [Byte] {
                 var output = [UInt8](repeating: 0, count: 64)

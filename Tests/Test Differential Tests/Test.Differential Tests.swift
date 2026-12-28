@@ -139,6 +139,54 @@
                 #expect(try blowfish.decrypted(cipher, key: zero) == zero)
             }
 
+            private static func text(_ value: String) -> [Byte] {
+                value.utf8.map { Byte(bitPattern: $0) }
+            }
+
+            @Test
+            func `libcrypto answers the HMAC of RFC 4231 test case 2`() throws {
+                let code = try Test::Test.Differential.Libcrypto.HMAC(.sha256)
+                #expect(
+                    try code(Self.text("what do ya want for nothing?"), key: Self.text("Jefe"))
+                        == Self.bytes("5bdcc146bf60754e6a042426089575c75a003f089d2739839dec58b964ec3843")
+                )
+                #expect(try code([], key: []).count == 32)
+            }
+
+            @Test
+            func `libcrypto answers the HKDF keys of RFC 5869 test cases 1 and 3`() throws {
+                let hkdf = try Test::Test.Differential.Libcrypto.HKDF(.sha256)
+                let material = Self.bytes("0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b")
+                let first = try hkdf(
+                    material,
+                    salt: Self.bytes("000102030405060708090a0b0c"),
+                    info: Self.bytes("f0f1f2f3f4f5f6f7f8f9"),
+                    length: 42
+                )
+                #expect(first == Self.bytes("3cb25f25faacd57a90434f64d0362f2a2d2d0a90cf1a5a4c5db02d56ecc4c5bf34007208d5b887185865"))
+                #expect(
+                    try hkdf(material, salt: [], info: [], length: 42)
+                        == Self.bytes("8da4e775a563c18f715f802a063c5a31b8a11f5c5ee1879ec3454e5f3c738d2d9d201395faa4b61a96c8")
+                )
+                #expect(try hkdf([], salt: [], info: [], length: 1).count == 1)
+            }
+
+            @Test
+            func `libcrypto answers the PBKDF2 keys of the password and salt vectors`() throws {
+                let pbkdf2 = try Test::Test.Differential.Libcrypto.PBKDF2(.sha256)
+                let password = Self.text("password")
+                let salt = Self.text("salt")
+                #expect(
+                    try pbkdf2(password, salt: salt, iterations: 1, length: 32)
+                        == Self.bytes("120fb6cffcf8b32c43e7225256c4f837a86548c92ccc35480805987cb70be17b")
+                )
+                #expect(
+                    try pbkdf2(password, salt: salt, iterations: 2, length: 32)
+                        == Self.bytes("ae4d0c95af6b46d32d0adff928f06dd02a303f8ef3c251dfd6e2d85a95474c43")
+                )
+                #expect(try pbkdf2([], salt: [], iterations: 1, length: 1).count == 1)
+            }
+
             @Test
             func `libxcrypt answers a bcrypt vector of Openwall`() throws {
                 let crypt = try Test::Test.Differential.Libxcrypt()
