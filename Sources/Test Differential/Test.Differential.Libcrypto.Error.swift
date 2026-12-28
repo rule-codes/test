@@ -7,6 +7,7 @@
                 case missing
                 case symbol(Swift.String)
                 case unavailable(Algorithm)
+                case unsupported(Cipher.Name)
                 case failed
             }
         }

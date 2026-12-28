@@ -43,6 +43,38 @@
 
         #if os(Linux)
             @Test
+            func `libcrypto enciphers the block of FIPS 197 and deciphers it again`() throws {
+                let cipher = try Test::Test.Differential.Libcrypto.Cipher(.aes128ECB)
+                let key = (0..<16).map { Byte(bitPattern: UInt8($0)) }
+                let plain = (0..<16).map { Byte(bitPattern: UInt8($0 * 0x11)) }
+                let enciphered: [UInt8] = [
+                    0x69, 0xc4, 0xe0, 0xd8, 0x6a, 0x7b, 0x04, 0x30, 0xd8, 0xcd, 0xb7, 0x80, 0x70, 0xb4, 0xc5, 0x5a,
+                ]
+
+                let text = try cipher.encrypt(plain, key: key)
+
+                #expect(text == enciphered.map { Byte(bitPattern: $0) })
+                #expect(try cipher.decrypt(text, key: key) == plain)
+            }
+
+            @Test(arguments: [Test::Test.Differential.Libcrypto.Cipher.Name.aes256GCM, .chaCha20Poly1305])
+            func `libcrypto opens what it sealed and refuses a changed tag`(
+                name: Test::Test.Differential.Libcrypto.Cipher.Name
+            ) throws {
+                let cipher = try Test::Test.Differential.Libcrypto.Cipher(name)
+                let key = [Byte](repeating: Byte(bitPattern: 1), count: 32)
+                let nonce = [Byte](repeating: Byte(bitPattern: 2), count: 12)
+                let plain = "abc".utf8.map { Byte(bitPattern: $0) }
+
+                let sealed = try cipher.seal(plain, key: key, nonce: nonce, associated: plain)
+                var changed = sealed.tag
+                changed[0] = Byte(bitPattern: changed[0].bitPattern ^ 1)
+
+                #expect(try cipher.open(sealed.text, tag: sealed.tag, key: key, nonce: nonce, associated: plain) == plain)
+                #expect(try cipher.open(sealed.text, tag: changed, key: key, nonce: nonce, associated: plain) == nil)
+            }
+
+            @Test
             func `libcrypto answers the digest of abc`() throws {
                 let digest = try Test::Test.Differential.Libcrypto(.sha256)
                 let abc = "abc".utf8.map { Byte(bitPattern: $0) }
