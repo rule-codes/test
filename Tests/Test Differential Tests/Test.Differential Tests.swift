@@ -193,6 +193,67 @@
                 let hash = "$2a$05$CCCCCCCCCCCCCCCCCCCCC.E5YPO9kmyuRGyh0XouQYb4YMJKvyOeW"
                 #expect(try crypt(Self.bytes("552a55"), setting: String(hash.prefix(29))) == hash)
             }
+
+            @Test
+            func `libcrypto answers the P-256 signature of RFC 6979 appendix A.2.5 under its nonce`() throws {
+                let ecdsa = try Test::Test.Differential.Libcrypto.ECDSA(.p256)
+                let curve = try Test::Test.Differential.Libcrypto.Curve(.p256)
+                let secretKey = Self.bytes("c9afa9d845ba75166b5c215767b1d6934e50c3db36e89b127b8a622b120f6721")
+                let digest = try Test::Test.Differential.Libcrypto(.sha256)(Self.text("sample"))
+                let expected = Self.bytes(
+                    "efd48b2aacb6a8fd1140dd9cd45e81d69d2c877b56aaf991c34d0ea84eaf3716"
+                        + "f7cb1c942d657c41d436c7a1b6e29f65f3e900dbb9aff4064dc4ab2f843acda8"
+                )
+
+                let signature = try ecdsa.signature(
+                    of: digest,
+                    secretKey: secretKey,
+                    nonce: Self.bytes("a6e3c57dd01abe90086538398355dd4c3b17aa873382b0f24d6129493d8aad60")
+                )
+                let publicKey = try #require(try curve.`public`(of: secretKey))
+                var changed = expected
+                changed[0] = Byte(bitPattern: changed[0].bitPattern ^ 1)
+
+                #expect(signature == expected)
+                #expect(try ecdsa.verifies(expected, of: digest, publicKey: publicKey))
+                #expect(try !ecdsa.verifies(changed, of: digest, publicKey: publicKey))
+                #expect(try ecdsa.verifies(ecdsa.signature(of: digest, secretKey: secretKey), of: digest, publicKey: publicKey))
+            }
+
+            @Test
+            func `libcrypto answers the Ed25519 signature of RFC 8032 section 7.1 test 1`() throws {
+                let ed25519 = try Test::Test.Differential.Libcrypto.Ed25519()
+                let secretKey = Self.bytes("9d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60")
+                let publicKey = Self.bytes("d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a")
+                let expected = Self.bytes(
+                    "e5564300c360ac729086e2cc806e828a84877f1eb8e5d974d873e06522490155"
+                        + "5fb8821590a33bacc61e39701cf9b46bd25bf5f0595bbe24655141438e7a100b"
+                )
+                var changed = expected
+                changed[0] = Byte(bitPattern: changed[0].bitPattern ^ 1)
+
+                #expect(try ed25519.`public`(of: secretKey) == publicKey)
+                #expect(try ed25519.signature(of: [], secretKey: secretKey) == expected)
+                #expect(try ed25519.verifies(expected, of: [], publicKey: publicKey))
+                #expect(try !ed25519.verifies(changed, of: [], publicKey: publicKey))
+            }
+
+            @Test(arguments: [false, true])
+            func `libcrypto verifies what it signs with RSA and refuses a changed byte`(probabilistic: Bool) throws {
+                let rsa = try Test::Test.Differential.Libcrypto.RSA()
+                let key = try rsa.key(bits: 2048)
+                let padding: Test::Test.Differential.Libcrypto.RSA.Padding =
+                    probabilistic ? .pss(saltLength: 32) : .pkcs1
+                let digest = try Test::Test.Differential.Libcrypto(.sha256)(Self.text("abc"))
+
+                let signature = try rsa.signature(of: digest, key: key, .sha256, padding)
+                var changed = signature
+                changed[1] = Byte(bitPattern: changed[1].bitPattern ^ 1)
+
+                #expect(key.modulus.count == 256)
+                #expect(try rsa.verifies(signature, of: digest, key: key, .sha256, padding))
+                #expect(try !rsa.verifies(changed, of: digest, key: key, .sha256, padding))
+            }
         #endif
     }
 #endif
