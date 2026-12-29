@@ -72,6 +72,29 @@
         }
     }
 
+    extension Test.Apple {
+        public static func record(
+            _ message: Swift::String?,
+            severity: Test.Issue.Severity,
+            fileID: Swift::String,
+            filePath: Swift::String,
+            line: Swift::Int,
+            column: Swift::Int
+        ) {
+            let known = source(fileID: fileID, filePath: filePath, line: line, column: column)
+            var text = message ?? ""
+            if known == nil {
+                let site = "at \(fileID):\(line):\(column)"
+                text = text.isEmpty ? site : "\(text) \(site)"
+            }
+            _ = Testing.Issue.record(
+                text.isEmpty ? nil : Testing.Comment(rawValue: text),
+                severity: Self.severity(severity),
+                sourceLocation: known ?? adapter
+            )
+        }
+    }
+
     extension Test.Apple.Recorder: Swift.Equatable {}
     extension Test.Apple.Recorder: Swift.Hashable {}
 #endif

@@ -160,6 +160,26 @@
                     )
                 }
 
+                @Test func `an issue recorded from Apple's coordinates keeps its text, severity and place`() {
+                    withKnownIssue {
+                        NeutralTest.Apple.record("given", severity: .error, fileID: "Probe/Given.swift", filePath: "/tmp/Given.swift", line: 7, column: 3)
+                    } matching: { issue in
+                        issue.comments.map(\.rawValue) == ["given"]
+                            && issue.sourceLocation?.fileID == "Probe/Given.swift"
+                            && issue.sourceLocation?.filePath == "/tmp/Given.swift"
+                            && issue.sourceLocation?.line == 7
+                            && issue.sourceLocation?.column == 3
+                    }
+                }
+
+                @Test func `an issue at coordinates that Swift Testing cannot hold names them in its text`() {
+                    withKnownIssue {
+                        NeutralTest.Apple.record(nil, severity: .error, fileID: "Nowhere.swift", filePath: "", line: 4, column: 2)
+                    } matching: { issue in
+                        issue.comments.map(\.rawValue) == ["at Nowhere.swift:4:2"]
+                    }
+                }
+
                 @Test func `a severity maps to the same Apple severity`() {
                     #expect(NeutralTest.Apple.severity(.warning) == .warning)
                     #expect(NeutralTest.Apple.severity(.error) == .error)

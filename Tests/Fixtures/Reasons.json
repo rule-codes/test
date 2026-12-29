@@ -77,6 +77,20 @@
     "writer": 10127
   },
   {
+    "place": "Sources/Test Apple/Test.Apple.Recorder.swift record unseen",
+    "digest": "f1b3685b031ec3ff-04205c2945cfb411",
+    "claim": "safe",
+    "reason": "Issue.record takes every comment, severity and source location. The comment is a Comment of the text or nil, the severity comes from the switch in Test.Apple.severity(_:), and the location from source(fileID:filePath:line:column:), which answers nil for a place that Testing cannot hold, or from Test.Apple.adapter.",
+    "writer": 10430
+  },
+  {
+    "place": "Sources/Test Apple/Test.Apple.Recorder.swift record unseen",
+    "digest": "2b95e6603f50f056-04205c2945cfb411",
+    "claim": "safe",
+    "reason": "Comment(rawValue:) stores the String it is given and takes every one. text is the caller's message, with the place appended when Testing cannot hold it.",
+    "writer": 10430
+  },
+  {
     "place": "Sources/Test Apple/Test.Apple.Recorder.swift comment unseen",
     "digest": "31518131422b8c85-f2c79dde5c3486cd",
     "claim": "safe",
@@ -92,10 +106,10 @@
   },
   {
     "place": "Sources/Test Apple/Test.Apple.swift source unseen",
-    "digest": "0053854d2cedff98",
+    "digest": "c2d0a55666dfc742-fac41685e6d4131b",
     "claim": "safe",
     "reason": "SourceLocation.init needs a file id with a slash, a line of at least 1 and a column of at least 1. The guard before it holds all three, `contains(UInt8(ascii: \"/\"))`, `line > 0` and `column > 0`, and returns nil otherwise. It takes every file path.",
-    "writer": 10127
+    "writer": 10430
   },
   {
     "place": "Sources/Test Apple/Test.Property.swift report unseen",
