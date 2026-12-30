@@ -37,5 +37,7 @@
                 return answer
             }
         }
+
+        extension Test.Differential.Libxcrypt: Swift.Sendable {}
     #endif
 #endif

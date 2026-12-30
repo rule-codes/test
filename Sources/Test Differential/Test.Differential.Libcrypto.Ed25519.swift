@@ -106,5 +106,7 @@
 
             private typealias Verify = @convention(c) (OpaquePointer?, UnsafeRawPointer?, Int, UnsafeRawPointer?, Int) -> CInt
         }
+
+        extension Test.Differential.Libcrypto.Ed25519: Swift.Sendable {}
     #endif
 #endif

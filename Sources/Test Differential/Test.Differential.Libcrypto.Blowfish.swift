@@ -53,5 +53,7 @@
                 return output.map { Byte(bitPattern: $0) }
             }
         }
+
+        extension Test.Differential.Libcrypto.Blowfish: Swift.Sendable {}
     #endif
 #endif

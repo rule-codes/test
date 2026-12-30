@@ -85,5 +85,7 @@
 
             private typealias Release = @convention(c) (OpaquePointer?) -> Void
         }
+
+        extension Test.Differential.Libcrypto.X25519: Swift.Sendable {}
     #endif
 #endif

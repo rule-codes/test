@@ -119,5 +119,7 @@
                 } == 1
             }
         }
+
+        extension Test.Differential.Libcrypto.ECDSA: Swift.Sendable {}
     #endif
 #endif

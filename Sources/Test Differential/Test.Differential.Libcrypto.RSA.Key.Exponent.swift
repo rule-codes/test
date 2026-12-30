@@ -9,5 +9,9 @@
                 public let `private`: [Byte]
             }
         }
+
+        extension Test.Differential.Libcrypto.RSA.Key.Exponent: Swift.Sendable {}
+        extension Test.Differential.Libcrypto.RSA.Key.Exponent: Swift.Equatable {}
+        extension Test.Differential.Libcrypto.RSA.Key.Exponent: Swift.Hashable {}
     #endif
 #endif

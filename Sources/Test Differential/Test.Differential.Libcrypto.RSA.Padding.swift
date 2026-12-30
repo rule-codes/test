@@ -18,5 +18,7 @@
                 }
             }
         }
+
+        extension Test.Differential.Libcrypto.RSA.Padding: Swift.Sendable {}
     #endif
 #endif

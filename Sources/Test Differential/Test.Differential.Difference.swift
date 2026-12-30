@@ -8,4 +8,7 @@
             case reference(Reason)
         }
     }
+
+    extension Test.Differential.Difference: Swift.Equatable where Reason: Swift.Equatable {}
+    extension Test.Differential.Difference: Swift.Hashable where Reason: Swift.Hashable {}
 #endif
