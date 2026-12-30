@@ -44,8 +44,7 @@
                 guard unsafe operations.hold(whole, rsa) == 1 else { throw .failed }
                 return Key(
                     modulus: try unsafe number.bytes(n),
-                    publicExponent: try unsafe number.bytes(e),
-                    privateExponent: try unsafe number.bytes(d),
+                    exponent: Key.Exponent(public: try unsafe number.bytes(e), private: try unsafe number.bytes(d)),
                     prime1: try unsafe number.bytes(p),
                     prime2: try unsafe number.bytes(q),
                     exponent1: try unsafe number.bytes(first),
