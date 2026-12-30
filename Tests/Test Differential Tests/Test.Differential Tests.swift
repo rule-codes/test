@@ -41,6 +41,24 @@
             }
         }
 
+        @Test
+        func `a difference on inputs of one length keeps that length in the smallest input`() {
+            #expect {
+                try Test::Test.Differential.check(
+                    Test::Test.Property(count: 1, seed: 7),
+                    on: Test::Test.Differential.inputs(length: 40)
+                ) { _ in
+                    []
+                } against: { (input: [Byte]) throws(Never) in
+                    input
+                }
+            } throws: { error in
+                let failure = error as? Test::Test.Property.Failure<[Byte], Test::Test.Differential.Difference<Never>>
+                guard case .falsified(let found) = failure else { return false }
+                return found.smallest.count == 40
+            }
+        }
+
         #if os(Linux)
             @Test
             func `libcrypto enciphers the block of FIPS 197 and deciphers it again`() throws {
