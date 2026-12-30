@@ -1,3 +1,5 @@
+public import Sample
+
 extension Test.Benchmark {
 
     @frozen public enum Error: Swift::Error, CustomStringConvertible {

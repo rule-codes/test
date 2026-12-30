@@ -48,7 +48,7 @@ extension Test {
         }
 
         public func encode(to encoder: any Swift::Encoder) throws {
-            try Coded(name: name, bytes: bytes.map(\.bitPattern), contentType: contentType).encode(to: encoder)
+            try Coded(name: name, bytes: bytes.map { $0.bitPattern }, contentType: contentType).encode(to: encoder)
         }
     }
 #endif
