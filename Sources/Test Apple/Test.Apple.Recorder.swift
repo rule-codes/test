@@ -77,14 +77,17 @@
             _ message: Swift::String?,
             severity: Test.Issue.Severity,
             fileID: Swift::String,
+            // swift-linter:disable:next raw concept
+            // REASON: Swift Testing's own coordinates, taken as they come: one that it cannot hold is named in the text, not refused.
             filePath: Swift::String,
-            line: Swift::Int,
-            column: Swift::Int
+            line: Text.Line.Number,
+            column: Text.Line.Column
         ) {
-            let known = source(fileID: fileID, filePath: filePath, line: line, column: column)
+            let place = (line: Swift::Int(exactly: line.underlying) ?? 0, column: Swift::Int(exactly: column) ?? 0)
+            let known = source(fileID: fileID, filePath: filePath, line: place.line, column: place.column)
             var text = message ?? ""
             if known == nil {
-                let site = "at \(fileID):\(line):\(column)"
+                let site = "at \(fileID):\(place.line):\(place.column)"
                 text = text.isEmpty ? site : "\(text) \(site)"
             }
             _ = Testing.Issue.record(

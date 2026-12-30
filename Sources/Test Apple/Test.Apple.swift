@@ -24,6 +24,8 @@
             )
         }
 
+        // swift-linter:disable:next raw concept
+        // REASON: Swift Testing's own coordinates, handed to Testing.SourceLocation as they come.
         static func source(fileID: String, filePath: String, line: Int, column: Int) -> Testing.SourceLocation? {
             guard fileID.utf8.contains(UInt8(ascii: "/")), line > 0, column > 0 else { return nil }
             return Testing.SourceLocation(fileID: fileID, filePath: filePath, line: line, column: column)
