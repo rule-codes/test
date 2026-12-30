@@ -4,7 +4,7 @@ Use this package when you need a value vocabulary for what happens in a test run
 
 Class: composition.
 
-Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €1,000 a year.
+Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €2,000 a year.
 
 ## Install
 
@@ -12,25 +12,17 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `.product(name: "Test", package: "test")`
 - `.product(name: "Test Standard Library Integration", package: "test")`
 - `.product(name: "Test Apple", package: "test")`
-- `.product(name: "Test Differential", package: "test")`
+- `.product(name: "Test Differential", package: "test")`, which needs `traits: ["Differential"]` on the `.package` line
 
 Module `Either` here has the same name as the one of pointfreeco/swift-prelude; to use both, write:
 
 `.product(name: "Either", package: "swift-prelude", moduleAliases: ["Either": "PointFreeEither"])`
-
-Module `Lazy` here has the same name as the one of guillermomuntaner/Burritos; to use both, write:
-
-`.product(name: "Burritos", package: "Burritos", moduleAliases: ["Lazy": "BurritosLazy"])`
 
 Module `Path` here has the same name as the one of mxcl/path.swift; to use both, write:
 
 `.product(name: "Path", package: "path.swift", moduleAliases: ["Path": "MXPath"])`
 
 Module `Path` here has the same name as the one of mxcl/swift-sh, and no alias is known to build both into one app.
-
-Module `Storage` here has the same name as the one of supabase/supabase-swift; to use both, write:
-
-`.product(name: "Storage", package: "supabase-swift", moduleAliases: ["Storage": "SupabaseStorage"])`
 
 Module `Tagged` here has the same name as the one of pointfreeco/swift-tagged; to use both, write:
 
@@ -120,3 +112,27 @@ Module `Tagged` here has the same name as the one of pointfreeco/swift-tagged; t
 - `Test.Apple` (enum)
 - `Test.Apple.Deadline` (struct)
 - `Test.Apple.Recorder` (struct)
+
+### Test_Differential
+
+- `Test.Differential` (enum)
+- `Test.Differential.Difference` (enum)
+- `Test.Differential.Libcrypto` (struct)
+- `Test.Differential.Libcrypto.Algorithm` (enum)
+- `Test.Differential.Libcrypto.Blowfish` (struct)
+- `Test.Differential.Libcrypto.Cipher` (struct)
+- `Test.Differential.Libcrypto.Cipher.Name` (enum)
+- `Test.Differential.Libcrypto.Curve` (struct)
+- `Test.Differential.Libcrypto.Curve.Name` (enum)
+- `Test.Differential.Libcrypto.ECDSA` (struct)
+- `Test.Differential.Libcrypto.Ed25519` (struct)
+- `Test.Differential.Libcrypto.Error` (enum)
+- `Test.Differential.Libcrypto.HKDF` (struct)
+- `Test.Differential.Libcrypto.HMAC` (struct)
+- `Test.Differential.Libcrypto.PBKDF2` (struct)
+- `Test.Differential.Libcrypto.RSA` (struct)
+- `Test.Differential.Libcrypto.RSA.Key` (struct)
+- `Test.Differential.Libcrypto.RSA.Key.Exponent` (struct)
+- `Test.Differential.Libcrypto.RSA.Padding` (enum)
+- `Test.Differential.Libcrypto.X25519` (struct)
+- `Test.Differential.Libxcrypt` (struct)
