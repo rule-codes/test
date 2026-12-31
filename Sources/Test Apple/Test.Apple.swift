@@ -9,10 +9,6 @@
     public import struct Testing.Issue
     public import struct Testing.SourceLocation
 
-    extension Test {
-        public enum Apple {}
-    }
-
     extension Test.Apple {
         public static func source(_ source: Source.Location) -> Testing.SourceLocation? {
             guard source.file.id.utf8.contains(UInt8(ascii: "/")),
