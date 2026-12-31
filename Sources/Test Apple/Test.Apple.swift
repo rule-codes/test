@@ -15,20 +15,16 @@
 
     extension Test.Apple {
         public static func source(_ source: Source.Location) -> Testing.SourceLocation? {
-            guard let line = Int(exactly: source.line.underlying), let column = Int(exactly: source.column) else { return nil }
-            return Self.source(
+            guard source.file.id.utf8.contains(UInt8(ascii: "/")),
+                let line = Int(exactly: source.line.underlying), line > 0,
+                let column = Int(exactly: source.column), column > 0
+            else { return nil }
+            return Testing.SourceLocation(
                 fileID: source.file.id,
                 filePath: source.file.path?.string ?? source.file.id,
                 line: line,
                 column: column
             )
-        }
-
-        // swift-linter:disable:next raw concept
-        // REASON: Swift Testing's own coordinates, handed to Testing.SourceLocation as they come.
-        static func source(fileID: String, filePath: String, line: Int, column: Int) -> Testing.SourceLocation? {
-            guard fileID.utf8.contains(UInt8(ascii: "/")), line > 0, column > 0 else { return nil }
-            return Testing.SourceLocation(fileID: fileID, filePath: filePath, line: line, column: column)
         }
     }
 
