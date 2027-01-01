@@ -104,6 +104,7 @@
         public func lines(
             root: Swift.String,
             libraries: [Library],
+            excepting: Swift.Set<Swift.String> = [],
             uncounted: [Swift.String: Test.Coverage.Uncounted] = [:],
             judging: (Path::Path) -> Swift.Bool = { _ in true }
         ) -> [Swift.String: (count: Swift.Int, covered: Swift.Int)] {
@@ -134,14 +135,35 @@
                     files[place.file] = files[place.file].map { $0.merged(read) } ?? read
                 }
             }
+            let excepted = excepting.isEmpty ? [:] : spanned(only: excepting, root: root, libraries: libraries)
             var lines: [Swift.String: (count: Swift.Int, covered: Swift.Int)] = [:]
-            for file in files.values {
+            for (path, file) in files {
                 var total = lines[file.target] ?? (0, 0)
-                total.count &+= file.count
+                total.count &+= Swift.max(file.covered, file.count &- (excepted[path]?.count ?? 0))
                 total.covered &+= file.covered
                 lines[file.target] = total
             }
             return lines
+        }
+
+        private func spanned(only names: Swift.Set<Swift.String>, root: Swift.String, libraries: [Library]) -> [Path::Path: Swift.Set<Swift.Int>] {
+            var named: [Path::Path: Swift.Set<Swift.Int>] = [:]
+            var others: [Path::Path: Swift.Set<Swift.Int>] = [:]
+            for data in documents.flatMap({ Self.items($0["data"]) }) {
+                for function in Self.items(data["functions"]) {
+                    guard let file = Self.items(function["filenames"]).first.map({ Swift.String($0) }),
+                        let place = Self.place(of: file, root: root, libraries: libraries)
+                    else { continue }
+                    let body = Self.items(Self.items(function["regions"]).first ?? .null).map(Self.integer)
+                    guard body.count >= 3, body[0] <= body[2] else { continue }
+                    if names.contains(Self.mangled(function)) {
+                        named[place.file, default: []].formUnion(body[0]...body[2])
+                    } else {
+                        others[place.file, default: []].formUnion(body[0]...body[2])
+                    }
+                }
+            }
+            return Swift.Dictionary(uniqueKeysWithValues: named.map { ($0.key, $0.value.subtracting(others[$0.key] ?? [])) })
         }
 
         private static func items(_ json: JSON) -> [JSON] { json.array ?? [] }

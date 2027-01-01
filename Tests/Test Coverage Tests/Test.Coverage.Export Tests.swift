@@ -54,6 +54,29 @@
             #expect(export.regions(root: "/p", libraries: Self.libraries).map(\.start.line) == [1, 2])
         }
 
+        @Test func `a static function of a C header that never ran is excepted, and a C function compiled out of line is judged`() throws {
+            func function(_ name: Swift.String, _ file: Swift.String, _ line: Swift.Int, _ count: Swift.Int) -> Swift.String {
+                #"{"name":"\#(name)","count":\#(count),"filenames":["/p/Sources/Kit/\#(file)"],"regions":[[\#(line),1,\#(line),9,\#(count),0,0,0]]}"#
+            }
+            let functions = [
+                function("kit.c:inlined", "kit.h", 1, 0),
+                function("kit.c:called", "kit.h", 2, 3),
+                function("linked", "kit.c", 3, 0),
+                function("kit.c:helper", "kit.c", 4, 0),
+                function("$s3Kit3oneyyF", "Kit.swift", 5, 0),
+            ]
+            let files = ["kit.h", "kit.c"].map { #"{"filename":"/p/Sources/Kit/\#($0)","summary":{"lines":{"count":2,"covered":\#($0 == "kit.h" ? 1 : 0)}},"segments":[]}"# }
+            let export = Test::Test.Coverage.Export(
+                try JSON.parse(#"{"data":[{"functions":["# + functions.joined(separator: ",") + #"],"files":["# + files.joined(separator: ",") + "]}]}")
+            )
+            let read = export.functions(root: "/p", libraries: Self.libraries)
+            let excepted = read.filter { Test::Test.Coverage.Exception(header: $0) == .headerStatic }.map(\.mangled)
+            #expect(excepted == ["kit.c:inlined"])
+            let lines = export.lines(root: "/p", libraries: Self.libraries, excepting: Swift.Set(excepted))["Kit"]
+            #expect(lines?.count == 3)
+            #expect(lines?.covered == 1)
+        }
+
         @Test func `a line runs that a counted stretch starts on or goes on over, and a skipped one does not`() throws {
             #expect(try Self.segments("[]") == 0)
             #expect(try Self.segments("[[7,1,2,true,true,false],[7,9,0,false,false,false]]") == 1)
