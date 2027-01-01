@@ -2,6 +2,7 @@
     import Arbitrary
     import Synchronization
     internal import Test
+    import Standard_Library_Extensions_Test_Support
     import Testing
 
     import Test_Apple
@@ -26,7 +27,7 @@
     }
 
     extension Test::Test.Property.`Apple Property Tests`.Unit {
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `expectations that fail on many values are one issue with the seed and the smallest value`() async throws {
             let issues = try await recorded {
                 await Test::Test.Property(seed: 7).expect(.integer(in: 0...1_000)) { value in
@@ -39,7 +40,7 @@
             #expect(issue.contains("\nsmallest: 100\n"))
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `a body that throws is one issue`() async throws {
             struct TooLarge: Swift.Error {}
             let issues = try await recorded {
@@ -51,7 +52,7 @@
             #expect(issues.first?.contains("\nsmallest: 100\nreason: TooLarge()") == true)
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `a body that holds records nothing`() async throws {
             let issues = try await recorded {
                 await Test::Test.Property(seed: 7).expect(.integer(in: 0...99)) { value in
@@ -61,7 +62,7 @@
             #expect(issues.isEmpty)
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `a known issue in the body is passed on and falsifies nothing`() async throws {
             let issues = try await recorded {
                 await Test::Test.Property(count: 1, seed: 7).expect(.integer(in: 0...99)) { _ in
@@ -72,7 +73,7 @@
         }
 
         #if os(macOS) || os(Linux) || os(Windows)
-            @Test(.timeLimit(.minutes(1)))
+            @Test(.hang)
             func `a property expected outside a test is one issue and runs no body`() async throws {
                 await withKnownIssue {
                     await #expect(processExitsWith: .success) {

@@ -106,6 +106,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/time", branch: "main"),
         .package(url: "https://github.com/rule-codes/product", branch: "main", traits: ["Macro"]),
         .package(url: "https://github.com/swiftlang/swift-syntax.git", "604.0.0"..<"605.0.0"),
+        .package(url: "https://github.com/rule-codes/standard-library-extensions", branch: "main"),
     ],
     targets: [
         .target(
@@ -148,6 +149,7 @@ let package = Package(
                 .product(name: "Snapshot", package: "snapshot"),
                 .product(name: "IETF RFC 6838", package: "ietf-rfc-6838"),
                 .product(name: "Arbitrary", package: "arbitrary", condition: .when(traits: ["Property"])),
+                .product(name: "Standard Library Extensions Test Support", package: "standard-library-extensions"),
             ]
         ),
         .testTarget(
@@ -181,6 +183,7 @@ let package = Package(
                     package: "source"
                 ),
                 .product(name: "Arbitrary", package: "arbitrary", condition: .when(traits: ["Property"])),
+                .product(name: "Standard Library Extensions Test Support", package: "standard-library-extensions"),
             ]
         ),
         .target(
@@ -205,6 +208,7 @@ let package = Package(
                 .target(name: "Test Differential"),
                 .product(name: "Arbitrary", package: "arbitrary", condition: .when(traits: ["Differential"])),
                 .product(name: "Byte", package: "byte", condition: .when(traits: ["Differential"])),
+                .product(name: "Standard Library Extensions Test Support", package: "standard-library-extensions", condition: .when(traits: ["Differential"])),
             ]
         ),
         .target(

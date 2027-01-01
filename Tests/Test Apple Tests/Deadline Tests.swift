@@ -2,6 +2,7 @@
     import Dispatch
     import Foundation
     internal import Test
+    import Standard_Library_Extensions_Test_Support
     import Testing
 
     @testable import Test_Apple
@@ -20,7 +21,7 @@
     #if os(macOS) || os(Linux) || os(Windows)
         extension Relation.Test {
             @Suite struct Deadline {
-                @Test(.timeLimit(.minutes(1))) func `work that outlasts its deadline stops the process, although its thread is blocked`() async {
+                @Test(.hang) func `work that outlasts its deadline stops the process, although its thread is blocked`() async {
                     await #expect(processExitsWith: .failure) {
                         keepCoverageThroughTrap()
                         await NeutralTest.Apple.Deadline.limited("the stalled work", to: .milliseconds(200)) {
@@ -29,14 +30,14 @@
                     }
                 }
 
-                @Test(.timeLimit(.minutes(1))) func `work that ends within its deadline leaves the process running, also once the deadline has passed`() async {
+                @Test(.hang, .bug("https://github.com/rule-codes/Issues/issues/440")) func `work that ends within its deadline leaves the process running, also once the deadline has passed`() async {
                     await #expect(processExitsWith: .success) {
                         await NeutralTest.Apple.Deadline.limited("the quick work", to: .milliseconds(200)) {}
                         try await Task.sleep(for: .milliseconds(600))
                     }
                 }
 
-                @Test(.timeLimit(.minutes(1))) func `work that throws within its deadline throws what it threw, and the deadline is off`() async {
+                @Test(.hang, .bug("https://github.com/rule-codes/Issues/issues/440")) func `work that throws within its deadline throws what it threw, and the deadline is off`() async {
                     await #expect(processExitsWith: .success) {
                         struct Stop: Swift.Error {}
                         do {
@@ -64,7 +65,7 @@
                     #expect(NeutralTest.Apple.Deadline.moment(limit, after: start).uptimeNanoseconds == end)
                 }
 
-                @Test(.timeLimit(.minutes(1))) func `a deadline runs the test it is given`() async throws {
+                @Test(.hang) func `a deadline runs the test it is given`() async throws {
                     try await confirmation { ran in
                         try await NeutralTest.Apple.Deadline(limit: .seconds(60)).provideScope(
                             for: try #require(Testing.Test.current),

@@ -1,6 +1,7 @@
 #if Property
     import Arbitrary
     import Test
+    import Standard_Library_Extensions_Test_Support
     import Testing
 
     private typealias SUT = Test::Test
@@ -76,7 +77,7 @@
             #expect(SUT.Property().seed != SUT.Property().seed)
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `an asynchronous body is checked and reduced as a synchronous one`() async throws {
             let expected = try #require(counterexample(failure(of: SUT.Property(seed: 7))))
             do throws(SUT.Property.Failure<Int, TooLarge>) {
@@ -112,7 +113,7 @@
             #expect(run == 1)
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `a value that cannot be drawn fails an asynchronous check too, and says which value and seed`() async throws {
             let nothing = Arbitrary<Int>.integer(in: 0...9).filter(attempts: 3) { _ in false }
             let found = try await #require(throws: SUT.Property.Failure<Int, TooLarge>.self) {

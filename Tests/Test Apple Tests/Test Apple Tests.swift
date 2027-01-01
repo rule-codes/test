@@ -4,6 +4,7 @@
     import Source
     import Synchronization
     internal import Test
+    import Standard_Library_Extensions_Test_Support
     import Testing
 
     @testable import Test_Apple
@@ -197,7 +198,7 @@
                     )
                 }
 
-                @Test(.timeLimit(.minutes(1))) func `a known neutral issue reaches the test as known`() async throws {
+                @Test(.hang) func `a known neutral issue reaches the test as known`() async throws {
                     // SAFETY: an issue is recorded from whichever task runs it, so no actor can hold the list; a Mutex owns it.
                     let known = Mutex<[Bool]>([])
                     let capture = Testing.IssueHandlingTrait.compactMapIssues { issue in
@@ -211,7 +212,7 @@
                 }
 
                 #if os(Linux)
-                    @Test(.timeLimit(.minutes(1))) func `a recorded attachment is written by the test run with its name and bytes`() throws {
+                    @Test(.hang) func `a recorded attachment is written by the test run with its name and bytes`() throws {
                         let folder = FileManager.default.temporaryDirectory.appending(path: "attachments-\(UUID())")
                         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
                         defer { try? FileManager.default.removeItem(at: folder) }

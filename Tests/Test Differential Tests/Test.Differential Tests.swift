@@ -3,9 +3,10 @@
     import Byte
     import Test
     import Test_Differential
+    import Standard_Library_Extensions_Test_Support
     import Testing
 
-    @Suite(.timeLimit(.minutes(1)))
+    @Suite(.hang)
     struct `Test.Differential Tests` {
         @Test
         func `the inputs have every length up to the eighth block`() throws {

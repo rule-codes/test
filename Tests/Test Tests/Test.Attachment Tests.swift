@@ -1,6 +1,7 @@
 import Byte
 import Foundation
 import IETF_RFC_6838
+import Standard_Library_Extensions_Test_Support
 import Test
 import Testing
 
@@ -101,7 +102,7 @@ extension Test::Test.Attachment.`Attachment Tests`.Unit {
 }
 
 extension Test::Test.Attachment.`Attachment Tests`.Unit {
-    @Test(.timeLimit(.minutes(1))) func `an observer sees each attachment as it is recorded, and the collector keeps it`() async {
+    @Test(.hang) func `an observer sees each attachment as it is recorded, and the collector keeps it`() async {
         await confirmation { seen in
             let collector = SUT.Attachment.Collector { attachment in
                 #expect(attachment.name == "a.txt")
