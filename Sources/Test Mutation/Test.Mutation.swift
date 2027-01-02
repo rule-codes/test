@@ -39,13 +39,16 @@
 
         public static func refused(_ output: Swift.String, root: Swift.String, mutations: [Swift.Int: Self]) -> Refused {
             var refused: Refused = ([], [])
+            let files = mutations.reduce(into: [Swift.String: [Swift.Int: Self]]()) { files, mutation in
+                files[mutation.value.file.description, default: [:]][mutation.key] = mutation.value
+            }
             for line in ECMA.`48`.Control.stripping(output).split(separator: "\n") {
                 guard let error = line.firstRange(of: ": error: ") else { continue }
                 let before = line[..<error.lowerBound]
                 guard let start = before.firstRange(of: root + "/") else { continue }
                 let place = before[start.upperBound...].split(separator: ":")
                 guard place.count >= 2, let number = Swift.Int(place[1]) else { continue }
-                let own = mutations.filter { $0.value.file.description == place[0] }
+                let own = files[Swift.String(place[0]), default: [:]]
                 let earlier = own.filter { $0.value.position.line <= number }
                 let holding = earlier.filter { number <= $0.value.last }
                 let around = own.filter { $0.value.declared?.contains(number) == true }
