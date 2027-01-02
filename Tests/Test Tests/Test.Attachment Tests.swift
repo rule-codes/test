@@ -16,15 +16,15 @@ extension Test::Test.Attachment {
 extension Test::Test.Attachment.`Attachment Tests`.Unit {
 
     @Test func `init from bytes stores name and bytes`() {
-        let attachment = SUT.Attachment(name: "diff.bin", bytes: ([0x48, 0x49] as [UInt8]).map(Byte.init(bitPattern:)))
+        let attachment = SUT.Attachment(name: "diff.bin", bytes: [Byte](bitPatterns: [0x48, 0x49]))
         #expect(attachment.name == "diff.bin")
-        #expect(attachment.bytes == ([0x48, 0x49] as [UInt8]).map(Byte.init(bitPattern:)))
+        #expect(attachment.bytes == [Byte](bitPatterns: [0x48, 0x49]))
     }
 
     @Test func `init from bytes stores content type`() throws {
         let attachment = SUT.Attachment(
             name: "img.png",
-            bytes: ([0x89, 0x50] as [UInt8]).map(Byte.init(bitPattern:)),
+            bytes: [Byte](bitPatterns: [0x89, 0x50]),
             contentType: try IETF.RFC.`6838`.MediaType("image/png")
         )
         #expect(attachment.contentType?.description == "image/png")
@@ -37,7 +37,7 @@ extension Test::Test.Attachment.`Attachment Tests`.Unit {
 
     @Test func `init from string encodes as UTF-8`() {
         let attachment = SUT.Attachment(name: "msg.txt", string: "hello")
-        #expect(attachment.bytes == "hello".utf8.map(Byte.init(bitPattern:)))
+        #expect(attachment.bytes == [Byte](utf8: "hello"))
     }
 
     @Test func `init from string sets text content type`() {
@@ -93,7 +93,7 @@ extension Test::Test.Attachment.`Attachment Tests`.Unit {
     @Test func `an attachment survives a JSON round trip, with and without a content type`() throws {
         for original in [
             SUT.Attachment(name: "msg.txt", string: "h\u{E9}llo"),
-            SUT.Attachment(name: "data.bin", bytes: ([0x00, 0xFF] as [UInt8]).map(Byte.init(bitPattern:))),
+            SUT.Attachment(name: "data.bin", bytes: [Byte](bitPatterns: [0x00, 0xFF])),
         ] {
             let decoded = try JSONDecoder().decode(SUT.Attachment.self, from: JSONEncoder().encode(original))
             #expect(decoded == original)

@@ -51,7 +51,7 @@
                     }
                 }
                 guard status == 1 else { throw .failed }
-                return output.map { Byte(bitPattern: $0) }
+                return [Byte](bitPatterns: output)
             }
         }
     #endif

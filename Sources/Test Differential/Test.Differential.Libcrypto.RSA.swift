@@ -97,7 +97,7 @@
                     }
                 }
                 guard status == 1, count == key.modulus.count else { throw .failed }
-                return output.map { Byte(bitPattern: $0) }
+                return [Byte](bitPatterns: output)
             }
 
             public func verifies(

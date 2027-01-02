@@ -58,7 +58,7 @@
                     unsafe write(group, value, 4, result.baseAddress, result.count, nil)
                 }
                 guard written == output.count else { throw .failed }
-                return output.map { Byte(bitPattern: $0) }
+                return [Byte](bitPatterns: output)
             }
 
             public func `public`(of secretKey: [Byte]) throws(Test.Differential.Libcrypto.Error) -> [Byte]? {

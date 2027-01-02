@@ -72,7 +72,7 @@
 
                 let text = try cipher.encrypt(plain, key: key)
 
-                #expect(text == enciphered.map { Byte(bitPattern: $0) })
+                #expect(text == [Byte](bitPatterns: enciphered))
                 #expect(try cipher.decrypt(text, key: key) == plain)
             }
 
@@ -83,7 +83,7 @@
                 let cipher = try Test::Test.Differential.Libcrypto.Cipher(name)
                 let key = [Byte](repeating: Byte(bitPattern: 1), count: 32)
                 let nonce = [Byte](repeating: Byte(bitPattern: 2), count: 12)
-                let plain = "abc".utf8.map { Byte(bitPattern: $0) }
+                let plain = [Byte](utf8: "abc")
 
                 let sealed = try cipher.seal(plain, key: key, nonce: nonce, associated: plain)
                 var changed = sealed.tag
@@ -96,12 +96,12 @@
             @Test
             func `libcrypto answers the digest of abc`() throws {
                 let digest = try Test::Test.Differential.Libcrypto(.sha256)
-                let abc = "abc".utf8.map { Byte(bitPattern: $0) }
+                let abc = [Byte](utf8: "abc")
                 let expected: [UInt8] = [
                     0xba, 0x78, 0x16, 0xbf, 0x8f, 0x01, 0xcf, 0xea, 0x41, 0x41, 0x40, 0xde, 0x5d, 0xae, 0x22, 0x23,
                     0xb0, 0x03, 0x61, 0xa3, 0x96, 0x17, 0x7a, 0x9c, 0xb4, 0x10, 0xff, 0x61, 0xf2, 0x00, 0x15, 0xad,
                 ]
-                #expect(try digest(abc) == expected.map { Byte(bitPattern: $0) })
+                #expect(try digest(abc) == [Byte](bitPatterns: expected))
             }
 
             @Test(arguments: Test::Test.Differential.Libcrypto.Algorithm.allCases)
@@ -159,7 +159,7 @@
             }
 
             private static func text(_ value: String) -> [Byte] {
-                value.utf8.map { Byte(bitPattern: $0) }
+                [Byte](utf8: value)
             }
 
             @Test

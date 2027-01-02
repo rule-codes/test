@@ -50,7 +50,7 @@
                         }
                     }
                 }
-                return output.map { Byte(bitPattern: $0) }
+                return [Byte](bitPatterns: output)
             }
         }
 

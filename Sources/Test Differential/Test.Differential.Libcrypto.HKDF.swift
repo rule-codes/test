@@ -75,7 +75,7 @@
                     unsafe derive(work, result.baseAddress, &count)
                 }
                 guard status == 1, count == wanted else { throw .failed }
-                return output.map { Byte(bitPattern: $0) }
+                return [Byte](bitPatterns: output)
             }
         }
     #endif

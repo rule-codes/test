@@ -74,7 +74,7 @@
                     unsafe control(context, Self.getTag, CInt(buffer.count), buffer.baseAddress)
                 }
                 guard status == 1 else { throw .failed }
-                return (text, tag.map { Byte(bitPattern: $0) })
+                return (text, [Byte](bitPatterns: tag))
             }
 
             public func open(

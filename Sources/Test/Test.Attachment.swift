@@ -24,7 +24,7 @@ extension Test {
 
         public init(name: Swift::String, string: Swift::String) {
             self.name = name
-            self.bytes = string.utf8.map(Byte.init(bitPattern:))
+            self.bytes = [Byte](utf8: string)
             self.contentType = IETF.RFC.`6838`.MediaType(
                 type: .init(__unchecked: (), rawValue: "text"),
                 subtype: .init(__unchecked: (), rawValue: "plain")

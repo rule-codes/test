@@ -35,7 +35,7 @@
                     Source.Location(fileID: "Probe/Nowhere.swift", filePath: nil, line: 1, column: 0),
                     Source.Location(fileID: "Nowhere.swift", filePath: nil, line: 1, column: 1),
                     Source.Location(fileID: "Probe/Nowhere.swift", filePath: nil, line: Text.Line.Number(.max), column: 1),
-                    Source.Location(fileID: "Probe/Nowhere.swift", filePath: nil, line: 1, column: Text.Line.Column(_unchecked: Cardinal(UInt.max))),
+                    Source.Location(fileID: "Probe/Nowhere.swift", filePath: nil, line: 1, column: Text.Line.Column(_unchecked: Cardinal.max)),
                 ]
 
                 @Test(arguments: Self.unplaced) func `a source that Swift Testing cannot hold has no Apple location`(_ source: Source.Location) {
@@ -52,7 +52,7 @@
                                 fileID: "Probe/Edge.swift",
                                 filePath: nil,
                                 line: Text.Line.Number(end),
-                                column: Text.Line.Column(_unchecked: Cardinal(end))
+                                column: Text.Line.Column(end)
                             )
                         )
                     )

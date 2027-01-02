@@ -61,7 +61,7 @@
             var span = bytes.mutableSpan
             var raw = span.mutableBytes
             source.fill(&raw)
-            return bytes.map { Byte(bitPattern: $0) }
+            return [Byte](bitPatterns: bytes)
         }
     }
 #endif

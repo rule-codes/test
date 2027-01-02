@@ -45,7 +45,7 @@
                     unsafe write(value, result.baseAddress, CInt(result.count))
                 }
                 guard written == CInt(wanted) else { throw .failed }
-                return output.map { Byte(bitPattern: $0) }
+                return [Byte](bitPatterns: output)
             }
 
             func release(_ value: OpaquePointer?) {

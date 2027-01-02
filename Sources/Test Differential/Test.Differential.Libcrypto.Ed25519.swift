@@ -51,7 +51,7 @@
                     unsafe raw(own, result.baseAddress, &count)
                 }
                 guard status == 1 else { throw .failed }
-                return output.map { Byte(bitPattern: $0) }
+                return [Byte](bitPatterns: output)
             }
 
             public func signature(of message: [Byte], secretKey: [Byte]) throws(Test.Differential.Libcrypto.Error) -> [Byte] {
@@ -68,7 +68,7 @@
                     }
                 }
                 guard status == 1, count == 64 else { throw .failed }
-                return output.map { Byte(bitPattern: $0) }
+                return [Byte](bitPatterns: output)
             }
 
             public func verifies(

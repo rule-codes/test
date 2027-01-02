@@ -51,7 +51,7 @@
                     unsafe raw(own, result.baseAddress, &count)
                 }
                 guard status == 1 else { throw .failed }
-                return output.map { Byte(bitPattern: $0) }
+                return [Byte](bitPatterns: output)
             }
 
             public func secret(of secretKey: [Byte], with other: [Byte]) throws(Test.Differential.Libcrypto.Error) -> [Byte]? {
@@ -68,7 +68,7 @@
                     unsafe derive(work, result.baseAddress, &count)
                 }
                 guard status == 1 else { return nil }
-                return output.map { Byte(bitPattern: $0) }
+                return [Byte](bitPatterns: output)
             }
         }
 
