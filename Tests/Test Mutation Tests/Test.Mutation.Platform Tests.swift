@@ -1,4 +1,7 @@
 #if Mutation
+    import Cardinal
+    import Tagged
+    import Text
     import Test
     import Test_Mutation
     import Test_Coverage
@@ -86,7 +89,7 @@
             #expect(!Self.compiles("targetEnvironment(macCatalyst)"))
         }
 
-        static func broken(_ text: Swift.String) -> Swift.Set<Swift.Int> {
+        static func broken(_ text: Swift.String) -> Swift.Set<Text::Text.Line.Number> {
             .init(Test::Test.Mutation.Source(text, file: "Sources/Kit/Kit.swift", platform: .init(manifest: "", system: "Linux")).mutations.filter { $0.kind != .body }.map(\.position.line))
         }
 

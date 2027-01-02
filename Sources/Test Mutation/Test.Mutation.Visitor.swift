@@ -2,6 +2,7 @@
     internal import Path
     internal import Source_Identity
     internal import SwiftSyntax
+    internal import Text
     internal import Test
     internal import Test_Coverage
 

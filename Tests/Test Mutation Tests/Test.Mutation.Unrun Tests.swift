@@ -1,4 +1,7 @@
 #if Mutation
+    import Cardinal
+    import Tagged
+    import Text
     import Source_Identity
     import Path
     import Test
@@ -7,7 +10,7 @@
     import Testing
 
     @Suite struct `Test.Mutation.Unrun Tests` {
-        static func found(_ start: Test::Test.Coverage.Position, _ end: Test::Test.Coverage.Position, in sources: [Swift.String: Swift.String]) -> [Test::Test.Mutation.Unrun] {
+        static func found(_ start: Text::Text.Location, _ end: Text::Text.Location, in sources: [Swift.String: Swift.String]) -> [Test::Test.Mutation.Unrun] {
             Test::Test.Mutation.Unrun.outermost([.init(file: "Side.swift", start: start, end: end, count: 0)], in: sources)
         }
 

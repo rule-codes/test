@@ -1,7 +1,9 @@
 #if Coverage || Mutation
+    internal import Cardinal
     public import JSON
     public import Path
     public import Test
+    internal import Text
 
     extension Test.Coverage {
         public struct Export: Sendable {
@@ -50,11 +52,10 @@
                     else { continue }
                     let mangled = Self.mangled(function)
                     let start = Self.items(Self.items(function["regions"]).first ?? .null).map(Self.integer)
-                    let line = start.first ?? 0
-                    let column = start.dropFirst().first ?? 0
-                    let count = Self.integer(function["count"])
+                    let begun = Text::Text.Location(counting: start.first ?? 0, start.dropFirst().first ?? 0)
+                    let count = Cardinal(Swift.UInt(Swift.max(0, Self.integer(function["count"]))))
                     if let earlier = found[mangled], earlier.count >= count { continue }
-                    found[mangled] = .init(target: place.target, mangled: mangled, file: place.file, line: line, column: column, count: count)
+                    found[mangled] = .init(target: place.target, mangled: mangled, file: place.file, line: begun.line, column: begun.column, count: count)
                 }
             }
             let destroying = Swift.Set(found.keys.filter { $0.hasSuffix("fd") })
@@ -83,8 +84,8 @@
                         own[file, default: []].append(
                             .init(
                                 file: file,
-                                start: .init(line: values[0], column: values[1]),
-                                end: .init(line: values[2], column: values[3]),
+                                start: .init(counting: values[0], values[1]),
+                                end: .init(counting: values[2], values[3]),
                                 count: values[4]
                             )
                         )
@@ -176,14 +177,14 @@
 
         static func executed(
             _ segments: [JSON],
-            counting: (Test.Coverage.Position, Swift.Int) -> Swift.Int = { $1 }
+            counting: (Text::Text.Location, Swift.Int) -> Swift.Int = { $1 }
         ) -> Swift.Set<Swift.Int> {
             typealias Segment = (line: Swift.Int, count: Swift.Int, counted: Swift.Bool, entry: Swift.Bool, gap: Swift.Bool)
             let read: [Segment] = segments.compactMap { segment in
                 let values = items(segment)
                 guard values.count >= 6 else { return nil }
-                let place = Test.Coverage.Position(line: integer(values[0]), column: integer(values[1]))
-                return (place.line, counting(place, integer(values[2])), holds(values[3]), holds(values[4]), holds(values[5]))
+                let place = Text::Text.Location(counting: integer(values[0]), integer(values[1]))
+                return (integer(values[0]), counting(place, integer(values[2])), holds(values[3]), holds(values[4]), holds(values[5]))
             }
             guard let first = read.first?.line, let last = read.last?.line, first <= last else { return [] }
             var lines: Swift.Set<Swift.Int> = []

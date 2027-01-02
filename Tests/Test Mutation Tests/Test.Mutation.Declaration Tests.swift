@@ -1,4 +1,7 @@
 #if Mutation
+    import Cardinal
+    import Tagged
+    import Text
     import Source
     import Source_Identity
     import Path
@@ -51,7 +54,7 @@
         }
 
         @Test func `a value at the top of a file is read in every file, and one in a function only there`() {
-            func lines(_ text: Swift.String, _ beside: Swift.String) -> [Swift.Int] {
+            func lines(_ text: Swift.String, _ beside: Swift.String) -> [Text::Text.Line.Number] {
                 Test::Test.Mutation.Source(text, file: "Side.swift", uses: .init([text, beside])).mutations.filter { $0.kind == .condition }.map(\.position.line)
             }
             let top = "let room = a == b ? 1 : 2\nfunc c() { d.reserveCapacity(room) }"

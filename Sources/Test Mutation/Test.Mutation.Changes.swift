@@ -1,17 +1,18 @@
 #if Mutation
     public import Path
     public import Test
+    public import Text
 
     extension Test.Mutation {
         public struct Changes: Sendable, Hashable {
-            public var lines: [Swift.String: Swift.Set<Swift.Int>]
+            public var lines: [Swift.String: Swift.Set<Text::Text.Line.Number>]
             public var whole: Swift.Set<Swift.String>
         }
     }
 
     extension Test.Mutation.Changes {
         public init(diff: Swift.String, untracked: [Swift.String] = []) {
-            var lines: [Swift.String: Swift.Set<Swift.Int>] = [:]
+            var lines: [Swift.String: Swift.Set<Text::Text.Line.Number>] = [:]
             var file: Swift.String?
             for line in diff.split(separator: "\n") {
                 if line.hasPrefix("+++ ") {
@@ -22,17 +23,17 @@
                 let parts = added.dropFirst().split(separator: ",")
                 guard let first = parts.first.flatMap({ Swift.UInt32($0) }) else { continue }
                 let count = parts.dropFirst().first.flatMap { Swift.UInt32($0) } ?? 1
-                for number in Swift.Int(first)..<(Swift.Int(first) + Swift.Int(count)) { lines[file, default: []].insert(number) }
+                for number in Swift.UInt(first)..<(Swift.UInt(first) + Swift.UInt(count)) { lines[file, default: []].insert(.init(number)) }
             }
             self.init(lines: lines, whole: Swift.Set(untracked))
         }
 
         public var sources: [Swift.String] { whole.union(lines.keys).filter { $0.hasPrefix("Sources/") && $0.hasSuffix(".swift") }.sorted() }
 
-        public func holds(_ file: Path::Path, _ first: Swift.Int, through last: Swift.Int) -> Swift.Bool {
+        public func holds(_ file: Path::Path, _ first: Text::Text.Line.Number, through last: Text::Text.Line.Number) -> Swift.Bool {
             if whole.contains(file.description) { return true }
             guard let changed = lines[file.description], first <= last else { return false }
-            return (first...last).contains { changed.contains($0) }
+            return changed.contains { first <= $0 && $0 <= last }
         }
     }
 #endif

@@ -214,6 +214,9 @@ let package = Package(
         .target(
             name: "Test Coverage",
             dependencies: [
+                .product(name: "Cardinal", package: "cardinal", condition: .when(traits: ["Coverage", "Mutation"])),
+                .product(name: "Tagged", package: "tagged", condition: .when(traits: ["Coverage", "Mutation"])),
+                .product(name: "Text", package: "text", condition: .when(traits: ["Coverage", "Mutation"])),
                 .target(name: "Test"),
                 .product(name: "Byte", package: "byte", condition: .when(traits: ["Coverage", "Mutation"])),
                 .product(name: "JSON", package: "json", condition: .when(traits: ["Coverage", "Mutation"])),
@@ -226,6 +229,9 @@ let package = Package(
         .testTarget(
             name: "Test Coverage Tests",
             dependencies: [
+                .product(name: "Cardinal", package: "cardinal", condition: .when(traits: ["Coverage", "Mutation"])),
+                .product(name: "Tagged", package: "tagged", condition: .when(traits: ["Coverage", "Mutation"])),
+                .product(name: "Text", package: "text", condition: .when(traits: ["Coverage", "Mutation"])),
                 .target(name: "Test"),
                 .target(name: "Test Coverage"),
                 .product(name: "Byte", package: "byte", condition: .when(traits: ["Coverage", "Mutation"])),
@@ -236,6 +242,9 @@ let package = Package(
         .target(
             name: "Test Mutation",
             dependencies: [
+                .product(name: "Cardinal", package: "cardinal", condition: .when(traits: ["Mutation"])),
+                .product(name: "Tagged", package: "tagged", condition: .when(traits: ["Mutation"])),
+                .product(name: "Text", package: "text", condition: .when(traits: ["Mutation"])),
                 .target(name: "Test"),
                 .target(name: "Test Coverage"),
                 .product(name: "ECMA 48", package: "ecma-48", condition: .when(traits: ["Mutation"])),
@@ -250,6 +259,9 @@ let package = Package(
         .testTarget(
             name: "Test Mutation Tests",
             dependencies: [
+                .product(name: "Cardinal", package: "cardinal", condition: .when(traits: ["Mutation"])),
+                .product(name: "Tagged", package: "tagged", condition: .when(traits: ["Mutation"])),
+                .product(name: "Text", package: "text", condition: .when(traits: ["Mutation"])),
                 .target(name: "Test"),
                 .target(name: "Test Coverage"),
                 .target(name: "Test Mutation"),

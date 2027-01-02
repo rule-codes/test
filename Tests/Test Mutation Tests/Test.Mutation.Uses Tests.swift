@@ -1,4 +1,7 @@
 #if Mutation
+    import Cardinal
+    import Tagged
+    import Text
     import Path
     import Test
     import Test_Mutation
@@ -6,7 +9,7 @@
     import Testing
 
     @Suite struct `Test.Mutation.Uses Tests` {
-        static func lines(_ text: Swift.String) -> [Swift.Int] {
+        static func lines(_ text: Swift.String) -> [Text::Text.Line.Number] {
             Test::Test.Mutation.Source(text, file: "Side.swift").mutations.filter { $0.kind != .body }.map(\.position.line).reduce(into: []) { if $0.last != $1 { $0.append($1) } }
         }
 
@@ -90,7 +93,7 @@
                     func b(_ hasher: inout Hasher) { one() }
                 }
                 """
-            func lines(_ beside: Swift.String) -> [Swift.Int] {
+            func lines(_ beside: Swift.String) -> [Text::Text.Line.Number] {
                 Test::Test.Mutation.Source(text, file: "Side.swift", uses: .init([text, beside])).mutations.filter { $0.kind == .call }.map(\.position.line)
             }
             #expect(!lines("").contains(3))

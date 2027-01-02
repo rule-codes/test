@@ -3,6 +3,7 @@
     internal import Source_Identity
     internal import SwiftSyntax
     internal import Test
+    internal import Text
     internal import Test_Coverage
 
     extension Test.Mutation.Visitor {
@@ -144,9 +145,9 @@
             )
         }
 
-        private func lines(of node: Syntax) -> Swift.ClosedRange<Swift.Int> {
-            let first = converter.location(for: node.positionAfterSkippingLeadingTrivia).line
-            return first...Swift.max(first, converter.location(for: node.endPositionBeforeTrailingTrivia).line)
+        private func lines(of node: Syntax) -> Swift.ClosedRange<Text::Text.Line.Number> {
+            let first = Text::Text.Line.Number(Swift.UInt(converter.location(for: node.positionAfterSkippingLeadingTrivia).line))
+            return first...Swift.max(first, Text::Text.Line.Number(Swift.UInt(converter.location(for: node.endPositionBeforeTrailingTrivia).line)))
         }
 
         func add(_ kind: Test.Mutation.Kind, at node: some SyntaxProtocol, change: Swift.String, pieces: [Test.Mutation.Piece]) {
@@ -162,8 +163,8 @@
                 .init(
                     kind: kind,
                     file: file,
-                    position: .init(line: start.line, column: start.column),
-                    last: converter.location(for: node.endPositionBeforeTrailingTrivia).line,
+                    position: .init(counting: start.line, start.column),
+                    last: .init(Swift.UInt(converter.location(for: node.endPositionBeforeTrailingTrivia).line)),
                     declared: declaration.map { lines(of: $0.node) },
                     change: change,
                     isPublic: declaration?.isPublic ?? false,

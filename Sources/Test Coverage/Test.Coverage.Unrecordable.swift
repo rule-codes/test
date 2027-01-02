@@ -2,11 +2,12 @@
     internal import SwiftParser
     internal import SwiftSyntax
     public import Test
+    public import Text
 
     extension Test.Coverage {
         public struct Unrecordable: Sendable {
-            let spans: [(first: Test.Coverage.Position, last: Test.Coverage.Position, exception: Exception)]
-            let operands: Swift.Set<Test.Coverage.Position>
+            let spans: [(first: Text::Text.Location, last: Text::Text.Location, exception: Exception)]
+            let operands: Swift.Set<Text::Text.Location>
 
             public init(source: Swift.String) {
                 let tree = Parser.parse(source: source)
@@ -19,14 +20,14 @@
     }
 
     extension Test.Coverage.Unrecordable {
-        public func exception(line: Swift.Int, column: Swift.Int) -> Test.Coverage.Exception? {
-            let position = Test.Coverage.Position(line: line, column: column)
+        public func exception(line: Text::Text.Line.Number, column: Text::Text.Line.Column) -> Test.Coverage.Exception? {
+            let position = Text::Text.Location(line: line, column: column)
             return spans.first { $0.first <= position && position <= $0.last }?.exception
         }
 
         public func exception(of function: Test.Coverage.Function) -> Test.Coverage.Exception? {
             if function.name.hasPrefix("implicit closure "),
-                operands.contains(Test.Coverage.Position(line: function.line, column: function.column))
+                operands.contains(Text::Text.Location(line: function.line, column: function.column))
             {
                 return .operand
             }
@@ -41,8 +42,8 @@
             private static let conditions: Swift.Set<Swift.String> = ["precondition", "assert"]
 
             let converter: SourceLocationConverter
-            var spans: [(first: Test.Coverage.Position, last: Test.Coverage.Position, exception: Test.Coverage.Exception)] = []
-            var operands: Swift.Set<Test.Coverage.Position> = []
+            var spans: [(first: Text::Text.Location, last: Text::Text.Location, exception: Test.Coverage.Exception)] = []
+            var operands: Swift.Set<Text::Text.Location> = []
 
             init(converter: SourceLocationConverter) {
                 self.converter = converter
@@ -55,7 +56,7 @@
 
             private func leaveOut(_ start: AbsolutePosition, through end: AbsolutePosition, _ exception: Test.Coverage.Exception) {
                 let (start, end) = (converter.location(for: start), converter.location(for: end))
-                spans.append((.init(line: start.line, column: start.column), .init(line: end.line, column: end.column), exception))
+                spans.append((.init(counting: start.line, start.column), .init(counting: end.line, end.column), exception))
             }
 
             private func never(_ type: TypeSyntax?) -> Swift.Bool {
@@ -85,7 +86,7 @@
             override func visit(_ node: BinaryOperatorExprSyntax) -> SyntaxVisitorContinueKind {
                 if ["||", "&&", "??"].contains(node.operator.text), let next = node.operator.nextToken(viewMode: .sourceAccurate) {
                     let start = converter.location(for: next.positionAfterSkippingLeadingTrivia)
-                    operands.insert(Test.Coverage.Position(line: start.line, column: start.column))
+                    operands.insert(Text::Text.Location(counting: start.line, start.column))
                 }
                 return .visitChildren
             }

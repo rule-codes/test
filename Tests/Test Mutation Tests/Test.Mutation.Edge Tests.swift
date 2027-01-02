@@ -1,4 +1,7 @@
 #if Mutation
+    import Cardinal
+    import Tagged
+    import Text
     import Path
     import Test
     import Test_Mutation
@@ -62,7 +65,7 @@
 
         @Test func `a function that reserves in two files is not known to do only that`() {
             let text = "struct Writer {\n    mutating func write() { reserve(room: a == b ? 1 : 2) }\n    mutating func reserve(room: Int) { bytes.reserveCapacity(room) }\n}"
-            func lines(_ beside: Swift.String) -> [Swift.Int] {
+            func lines(_ beside: Swift.String) -> [Text::Text.Line.Number] {
                 Test::Test.Mutation.Source(text, file: "Side.swift", uses: .init([text, beside])).mutations.filter { $0.kind != .body }.map(\.position.line)
             }
             #expect(lines("struct Other {}") == [])

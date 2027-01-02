@@ -1,4 +1,7 @@
 #if Coverage || Mutation
+    import Cardinal
+    import Tagged
+    import Text
     import Test
     import Path
     import JSON
@@ -24,8 +27,8 @@
             """
 
         static func region(
-            _ start: (Swift.Int, Swift.Int),
-            _ end: (Swift.Int, Swift.Int),
+            _ start: (Text::Text.Line.Number, Text::Text.Line.Column),
+            _ end: (Text::Text.Line.Number, Text::Text.Line.Column),
             _ count: Swift.Int
         ) -> Test::Test.Coverage.Region {
             .init(file: "Kit.swift", start: .init(line: start.0, column: start.1), end: .init(line: end.0, column: end.1), count: count)
@@ -73,7 +76,7 @@
                 }
                 """
             let pack = Test::Test.Coverage.Uncounted(source: source)
-            func isCounted(_ line: Swift.Int, _ column: Swift.Int) -> Swift.Bool { pack.loop(of: .init(line: line, column: column)) == nil }
+            func isCounted(_ line: Text::Text.Line.Number, _ column: Text::Text.Line.Column) -> Swift.Bool { pack.loop(of: .init(line: line, column: column)) == nil }
             #expect(isCounted(3, 22) && isCounted(4, 19) && isCounted(5, 24) && isCounted(6, 18) && isCounted(7, 28))
             #expect(!isCounted(7, 14) && !isCounted(8, 9) && !isCounted(3, 9))
             #expect(isCounted(1, 1) && isCounted(10, 1))

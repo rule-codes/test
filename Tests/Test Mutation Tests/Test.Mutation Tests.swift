@@ -1,4 +1,7 @@
 #if Mutation
+    import Cardinal
+    import Tagged
+    import Text
     import Source
     import Source_Identity
     import Path
@@ -28,11 +31,11 @@
 
         static func mutations(_ text: Swift.String) -> [Test::Test.Mutation] { Test::Test.Mutation.Source(text, file: "Side.swift", platform: .init(system: "Linux")).mutations }
 
-        static func lines(_ mutations: [Test::Test.Mutation]) -> [Swift.Int] {
+        static func lines(_ mutations: [Test::Test.Mutation]) -> [Text::Text.Line.Number] {
             mutations.filter { $0.kind != .body }.map(\.position.line).reduce(into: []) { if $0.last != $1 { $0.append($1) } }
         }
 
-        static func region(_ first: Swift.Int, _ last: Swift.Int, _ count: Swift.Int) -> Test::Test.Coverage.Region {
+        static func region(_ first: Text::Text.Line.Number, _ last: Text::Text.Line.Number, _ count: Swift.Int) -> Test::Test.Coverage.Region {
             .init(file: "Side.swift", start: .init(line: first, column: 1), end: .init(line: last, column: 200), count: count)
         }
 
@@ -414,7 +417,7 @@
             #expect(!Test::Test.Mutation.Platform(system: "macOS").compiles("#if _runtime(_Native)\n    let a = 1\n#endif\n"))
         }
 
-        static func unrun(_ text: Swift.String, _ stretches: [(first: Swift.Int, last: Swift.Int)]) -> [Test::Test.Mutation.Unrun] {
+        static func unrun(_ text: Swift.String, _ stretches: [(first: Text::Text.Line.Number, last: Text::Text.Line.Number)]) -> [Test::Test.Mutation.Unrun] {
             Test::Test.Mutation.Unrun.outermost(stretches.map { region($0.first, $0.last, 0) }, in: ["Side.swift": text])
         }
 
@@ -490,7 +493,7 @@
                 }
                 """
             }
-            func lines(_ body: Swift.String, _ more: Swift.String = "") -> [Swift.Int] { Self.lines(Self.mutations(text(body, more))) }
+            func lines(_ body: Swift.String, _ more: Swift.String = "") -> [Text::Text.Line.Number] { Self.lines(Self.mutations(text(body, more))) }
             #expect(lines("if bytes.isEmpty { bytes.reserveCapacity(count) }") == [])
             #expect(lines("if bytes.isEmpty { bytes.reserveCapacity(count) } else { stop() }") == [3])
             #expect(lines("if bytes.isEmpty { bytes.reserveCapacity(count); step() }") == [3])

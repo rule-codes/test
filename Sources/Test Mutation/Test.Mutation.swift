@@ -5,14 +5,15 @@
     public import Source_Identity
     public import Test
     public import Test_Coverage
+    public import Text
 
     extension Test {
         public struct Mutation: Sendable, Hashable {
             public let kind: Kind
             public let file: Path::Path
-            public let position: Test.Coverage.Position
-            public let last: Swift.Int
-            let declared: Swift.ClosedRange<Swift.Int>?
+            public let position: Text::Text.Location
+            public let last: Text::Text.Line.Number
+            let declared: Swift.ClosedRange<Text::Text.Line.Number>?
             public let change: Swift.String
             public let isPublic: Swift.Bool
             public let identity: Source::Source.Identity
@@ -47,7 +48,7 @@
                 let before = line[..<error.lowerBound]
                 guard let start = before.firstRange(of: root + "/") else { continue }
                 let place = before[start.upperBound...].split(separator: ":")
-                guard place.count >= 2, let number = Swift.Int(place[1]) else { continue }
+                guard place.count >= 2, let number = Swift.UInt(place[1]).map(Text::Text.Line.Number.init(_:)) else { continue }
                 let own = files[Swift.String(place[0]), default: [:]]
                 let earlier = own.filter { $0.value.position.line <= number }
                 let holding = earlier.filter { number <= $0.value.last }

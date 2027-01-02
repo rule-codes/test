@@ -1,4 +1,7 @@
 #if Mutation
+    internal import Cardinal
+    internal import Tagged
+    internal import Text
     internal import Path
     public import Source
     public import Source_Identity
@@ -30,8 +33,8 @@
 
         private static func identity(of region: Test.Coverage.Region, in tree: SourceFileSyntax) -> Source::Source.Identity {
             let converter = SourceLocationConverter(fileName: region.file.description, tree: tree)
-            let start = converter.position(ofLine: region.start.line, column: region.start.column)
-            let end = converter.position(ofLine: region.end.line, column: region.end.column)
+            let start = converter.position(of: region.start)
+            let end = converter.position(of: region.end)
             let declaration = tree.token(at: start).flatMap { Test.Mutation.Declaration(holding: $0) }
             let tokens = (declaration?.node ?? Syntax(tree)).tokens(viewMode: .sourceAccurate)
             let before = tokens.count { $0.positionAfterSkippingLeadingTrivia < start }
@@ -40,6 +43,12 @@
                 [region.file.description, declaration?.title ?? "", "unrun"],
                 code: [region.file.description, declaration?.title ?? "", tokens.map(\.text).joined(separator: " "), "\(before)", "\(within)"]
             )
+        }
+    }
+
+    extension SourceLocationConverter {
+        fileprivate func position(of place: Text::Text.Location) -> AbsolutePosition {
+            position(ofLine: Swift.Int(clamping: place.line.underlying), column: Swift.Int(bitPattern: place.column))
         }
     }
 #endif

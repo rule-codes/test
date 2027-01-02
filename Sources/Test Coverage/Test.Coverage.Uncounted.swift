@@ -2,6 +2,7 @@
     internal import SwiftParser
     internal import SwiftSyntax
     public import Test
+    internal import Text
 
     extension Test.Coverage {
         public struct Uncounted: Sendable {
@@ -17,16 +18,16 @@
     }
 
     extension Test.Coverage.Uncounted {
-        typealias Loop = (start: Test.Coverage.Position, body: Span, counted: [Span])
+        typealias Loop = (start: Text::Text.Location, body: Span, counted: [Span])
 
-        func loop(of position: Test.Coverage.Position) -> Loop? {
+        func loop(of position: Text::Text.Location) -> Loop? {
             guard let innermost = loops.lazy.filter({ $0.body.contains(position) }).max(by: { $0.start < $1.start }) else { return nil }
             return innermost.counted.contains { $0.contains(position) } ? nil : innermost
         }
 
         func counted(_ regions: [Test.Coverage.Region]) -> [Test.Coverage.Region] {
             let starts = Swift.Set(regions.map(\.start))
-            func count(at position: Test.Coverage.Position, _ read: Swift.Int) -> Swift.Int {
+            func count(at position: Text::Text.Location, _ read: Swift.Int) -> Swift.Int {
                 guard read == 0, let loop = loop(of: position), starts.contains(loop.body.start) else { return read }
                 return count(at: loop.start, Test.Coverage.Region.innermost(at: loop.start, in: regions)?.count ?? 0)
             }
@@ -60,9 +61,9 @@
 
             private func span(_ start: AbsolutePosition, _ end: AbsolutePosition) -> Span { .init(start: position(start), end: position(end)) }
 
-            private func position(_ position: AbsolutePosition) -> Test.Coverage.Position {
+            private func position(_ position: AbsolutePosition) -> Text::Text.Location {
                 let place = converter.location(for: position)
-                return .init(line: place.line, column: place.column)
+                return .init(counting: place.line, place.column)
             }
         }
 

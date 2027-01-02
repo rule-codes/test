@@ -1,14 +1,15 @@
 #if Coverage || Mutation
-    public import Test
+    internal import Test
+    internal import Text
 
     extension Test.Coverage.Uncounted {
         struct Span: Sendable {
-            let start: Test.Coverage.Position
-            let end: Test.Coverage.Position
+            let start: Text::Text.Location
+            let end: Text::Text.Location
         }
     }
 
     extension Test.Coverage.Uncounted.Span {
-        func contains(_ position: Test.Coverage.Position) -> Swift.Bool { start <= position && position < end }
+        func contains(_ position: Text::Text.Location) -> Swift.Bool { start <= position && position < end }
     }
 #endif

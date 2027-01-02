@@ -1,4 +1,7 @@
 #if Coverage || Mutation
+    import Cardinal
+    import Tagged
+    import Text
     import Path
     import JSON
     import Test

@@ -1,4 +1,7 @@
 #if Coverage || Mutation
+    import Cardinal
+    import Tagged
+    import Text
     import Path
     import JSON
     import Test
@@ -150,11 +153,15 @@
             func fallback(_ value: String?) -> String { value ?? String(repeating: "x", count: 1) }
             """
 
-        static func position(of text: Swift.String) throws -> (line: Swift.Int, column: Swift.Int) {
+        static func location(_ line: Swift.Int, _ column: Swift.Int) -> Text::Text.Location {
+            .init(line: .init(Swift.UInt(line)), column: .init(Cardinal(Swift.UInt(column))))
+        }
+
+        static func position(of text: Swift.String) throws -> Text::Text.Location {
             let lines = Self.trapping.split(separator: "\n", omittingEmptySubsequences: false)
             let line = try #require(lines.firstIndex { $0.contains(text) })
             let range = try #require(lines[line].firstRange(of: text))
-            return (line + 1, lines[line][..<range.lowerBound].utf8.count + 1)
+            return Self.location(line + 1, lines[line][..<range.lowerBound].utf8.count + 1)
         }
 
         @Test(arguments: ["\"negative", "value > 4 ?", "\"no body\"", "{ preconditionFailure", "\"dies\"", "{ exit(1) }", "\"by name\""])
@@ -217,7 +224,8 @@
         static func after(_ loop: Swift.String, _ rest: Swift.String = "") -> Test::Test.Coverage.Exception? {
             let source = "func f() throws {\n\(loop)/* end */\(rest)\n}"
             let before = source[..<(source.firstRange(of: "/* end */")?.lowerBound ?? source.endIndex)].split(separator: "\n", omittingEmptySubsequences: false)
-            return Test::Test.Coverage.Unrecordable(source: source).exception(line: before.count, column: (before.last?.utf8.count ?? 0) + 1)
+            let place = Self.location(before.count, (before.last?.utf8.count ?? 0) + 1)
+            return Test::Test.Coverage.Unrecordable(source: source).exception(line: place.line, column: place.column)
         }
 
         @Test(arguments: [
@@ -299,14 +307,19 @@
 
         @Test
         func `the text of a stretch on one line stops at its end, and a place no file has holds none`() {
-            func text(_ start: Test::Test.Coverage.Position, _ end: Test::Test.Coverage.Position) -> Swift.String {
+            func text(_ start: Text::Text.Location, _ end: Text::Text.Location) -> Swift.String {
                 Test::Test.Coverage.Region(file: "Kit.swift", start: start, end: end, count: 0).text(in: "let a = 1\nlet b = 2")
             }
             #expect(text(.init(line: 1, column: 5), .init(line: 1, column: 10)) == "a = 1")
             #expect(text(.init(line: 1, column: 9), .init(line: 2, column: 4)) == "1 let")
             #expect(text(.init(line: 1, column: 1), .init(line: 2, column: 90)) == "let a = 1 let b = 2")
-            for (start, end) in [((0, 1), (1, 2)), ((1, 0), (1, 2)), ((1, 1), (1, 0)), ((2, 1), (1, 1)), ((1, 1), (3, 1))] {
-                #expect(text(.init(line: start.0, column: start.1), .init(line: end.0, column: end.1)).isEmpty)
+            let refused: [(Text::Text.Location, Text::Text.Location)] = [
+                (.init(line: 0, column: 1), .init(line: 1, column: 2)), (.init(line: 1, column: 0), .init(line: 1, column: 2)),
+                (.init(line: 1, column: 1), .init(line: 1, column: 0)), (.init(line: 2, column: 1), .init(line: 1, column: 1)),
+                (.init(line: 1, column: 1), .init(line: 3, column: 1)),
+            ]
+            for (start, end) in refused {
+                #expect(text(start, end).isEmpty)
             }
         }
 
