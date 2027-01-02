@@ -30,7 +30,7 @@
         }
 
         static func innermost(at position: Test.Coverage.Position, in regions: [Self]) -> Self? {
-            regions.filter { $0.holds(position) }.max { ($0.start, $1.end) < ($1.start, $0.end) }
+            regions.lazy.filter { $0.holds(position) }.max { ($0.start, $1.end) < ($1.start, $0.end) }
         }
 
         public static func ran(_ position: Test.Coverage.Position, in regions: [Self]) -> Swift.Bool {

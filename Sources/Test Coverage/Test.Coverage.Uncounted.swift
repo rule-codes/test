@@ -20,7 +20,7 @@
         typealias Loop = (start: Test.Coverage.Position, body: Span, counted: [Span])
 
         func loop(of position: Test.Coverage.Position) -> Loop? {
-            guard let innermost = loops.filter({ $0.body.contains(position) }).max(by: { $0.start < $1.start }) else { return nil }
+            guard let innermost = loops.lazy.filter({ $0.body.contains(position) }).max(by: { $0.start < $1.start }) else { return nil }
             return innermost.counted.contains { $0.contains(position) } ? nil : innermost
         }
 
