@@ -38,4 +38,7 @@
             self.init(bytes: capped)
         }
     }
+
+    extension Test.Coverage.Profile: Swift.Equatable {}
+    extension Test.Coverage.Profile: Swift.Hashable {}
 #endif

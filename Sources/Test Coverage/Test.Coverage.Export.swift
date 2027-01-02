@@ -210,4 +210,7 @@
             return names
         }
     }
+
+    extension Test.Coverage.Export: Swift.Equatable {}
+    extension Test.Coverage.Export: Swift.Hashable {}
 #endif

@@ -87,4 +87,7 @@
             return type.children.map(\.text) == ["Swift", name]
         }
     }
+
+    extension Test.Coverage.Demangling: Swift.Equatable {}
+    extension Test.Coverage.Demangling: Swift.Hashable {}
 #endif

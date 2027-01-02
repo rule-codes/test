@@ -51,4 +51,7 @@
             bytes.prefix(Swift.max(end, 0)).dropFirst(Swift.max(start, 0))
         }
     }
+
+    extension Test.Mutation.Source: Swift.Equatable {}
+    extension Test.Mutation.Source: Swift.Hashable {}
 #endif
