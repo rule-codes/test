@@ -28,13 +28,15 @@
             _ body: @Sendable @concurrent () async throws(Failure) -> Void
         ) async throws(Failure) {
             let stop = DispatchWorkItem {
-                // swift-linter:disable:next fatal error outside tests
-                // REASON: stopping the process is what a deadline is for: a blocked thread ignores cancellation, and only a trap ends the run and names the test.
-                fatalError("\(name) did not end within \(limit): the process is stopped here, so the run fails and reports what had started")
+                trap("\(name) did not end within \(limit): the process is stopped here, so the run fails and reports what had started")
             }
             DispatchQueue.global().asyncAfter(deadline: moment(limit, after: .now()), execute: stop)
             defer { stop.cancel() }
             try await body()
+        }
+
+        static func trap(_ message: Swift.String) -> Never {
+            fatalError(message)
         }
     }
 
