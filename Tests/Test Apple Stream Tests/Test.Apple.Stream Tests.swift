@@ -121,6 +121,12 @@
             #expect(Test::Test.Apple.Stream([record], root: "C:/kit").contained == [.init(source: "Tests/A.swift", line: 3)])
         }
 
+        @Test func `a failed test is filtered by its whole id, read literally, and its place is written as source and line`() throws {
+            let stream = Test::Test.Apple.Stream([try Self.test("one", line: 3), try Self.issue("Expectation failed: false", "one", line: 3)], root: "/kit")
+            #expect(stream.failed.map(\.filter) == [#"^A\.one\(\)\/A Tests\.swift:3:6$"#])
+            #expect(stream.failed.compactMap(\.place).map(\.description) == ["Tests/A Tests/A Tests.swift:3"])
+        }
+
         @Test func `no test runs once the last one ended`() throws {
             let records = [
                 try Self.test("one", line: 3), try Self.event("testStarted", "one", line: 3, at: 1), try Self.event("testEnded", "one", line: 3, at: 2),
